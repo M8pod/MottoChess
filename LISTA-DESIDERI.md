@@ -6,10 +6,10 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
 
 ## Da chiudere subito
 
-- **Audio su iPhone con la dettatura** (corretto il 21/11, non ancora in commit): musica e suoni
-  del set non partivano e la musica si inceppava. Da provare sull'iPhone prima del commit.
+- **Audio su iPhone con la dettatura** (corretto e pubblicato il 21/11): musica e suoni del set
+  non partivano e la musica si inceppava. Da provare sull'iPhone con la dettatura.
 
-## Fatti il 21/11/2026 (provati in Chrome, non ancora in commit)
+## Fatti e pubblicati il 21/11/2026 (provati in Chrome, da provare sull'iPhone)
 
 - **Annulla mossa** (punto 1): comando `z`, a voce "annulla", "annulla mossa", "torna indietro";
   pulsante "Annulla mossa". Toglie la tua mossa e la risposta di Stockfish, se è già arrivata
@@ -19,7 +19,8 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
   quattro lingue (`src/themes/draw-refusals.js`).
 - **Sospendi a comando** (segnalazione di Roberto): comando `q`, a voce "sospendi",
   "sospendi partita", "salva ed esci". Prima c'era solo il pulsante.
-- Da fare quando si pubblica: aggiornare la pagina del sito con i tre comandi nuovi.
+- Pagina del sito aggiornata (capitoli 5 e 8). Resta da rifare la foto della partita in corso
+  (media 7576), che mostra ancora tre pulsanti invece di cinque.
 
 ## Richieste nuove (presentazione del 21/11/2026)
 
