@@ -391,6 +391,36 @@ const SINGULAR_PIECE_WORDS = new Set([
   'roi', 'tour', 'fou', 'cavalier', 'pion',
 ]);
 
+// Comandi di partita (21/11/2026, richieste dopo la presentazione), ognuno
+// con una forma compatta da tastiera e le frasi per la dettatura:
+//  - "z" / "annulla"  : annulla la propria ultima mossa (z come Ctrl+Z);
+//  - "=" / "patta"    : chiede la patta a Stockfish (= è il segno di patta);
+//  - "q" / "sospendi" : salva la partita e torna al menu (q come quit).
+// Nessuna mossa scacchistica è "z", "=" o "q" da sola.
+const CMD_UNDO_RE = /^z$/i;
+const CMD_DRAW_RE = /^=$/;
+const CMD_SUSPEND_RE = /^q$/i;
+const SPOKEN_UNDO = new Set([
+  'annulla', 'annulla mossa', 'annulla la mossa', 'annulla ultima mossa', 'annulla l ultima mossa',
+  'annulla la mia mossa', 'annulla la mia ultima mossa', 'indietro', 'torna indietro', 'rifai la mossa',
+  'undo', 'undo move', 'undo last move', 'take back', 'takeback', 'take back move',
+  'deshacer', 'deshacer jugada', 'deshacer la jugada', 'anular', 'anular jugada', 'anular la jugada', 'atras',
+  'annuler', 'annuler le coup', 'annuler le dernier coup', 'reprendre le coup', 'retour',
+]);
+const SPOKEN_DRAW = new Set([
+  'patta', 'chiedi patta', 'chiedo patta', 'chiedo la patta', 'chiedi la patta', 'offro patta', 'offro la patta',
+  'propongo patta', 'propongo la patta', 'proponi patta', 'facciamo patta', 'vuoi patta', 'vuoi fare patta',
+  'draw', 'offer draw', 'offer a draw', 'i offer a draw', 'draw offer', 'propose draw',
+  'tablas', 'ofrecer tablas', 'ofrezco tablas', 'propongo tablas',
+  'nulle', 'partie nulle', 'proposer nulle', 'proposer la nulle', 'je propose nulle', 'je propose la nulle',
+]);
+const SPOKEN_SUSPEND = new Set([
+  'sospendi', 'sospendi partita', 'sospendi la partita', 'salva ed esci', 'salva e esci', 'esci',
+  'suspend', 'suspend game', 'suspend the game', 'save and exit', 'save and quit', 'quit',
+  'suspender', 'suspender partida', 'suspender la partida', 'guardar y salir', 'salir',
+  'suspendre', 'suspendre la partie', 'sauvegarder et quitter', 'quitter',
+]);
+
 function stripPrefix(norm, prefixes) {
   for (const prefix of prefixes) {
     if (norm.startsWith(`${prefix} `)) return norm.slice(prefix.length + 1);
@@ -400,6 +430,9 @@ function stripPrefix(norm, prefixes) {
 
 function parseSpokenCommand(norm) {
   if (SPOKEN_HELP.has(norm)) return { type: 'help' };
+  if (SPOKEN_UNDO.has(norm)) return { type: 'undo' };
+  if (SPOKEN_DRAW.has(norm)) return { type: 'drawOffer' };
+  if (SPOKEN_SUSPEND.has(norm)) return { type: 'suspend' };
   if (SPOKEN_CLOCK.has(norm)) return { type: 'clock' };
   if (SPOKEN_VOICE.has(norm)) return { type: 'narrationStyle' };
   if (SPOKEN_MUSIC_TOGGLE.has(norm)) return { type: 'musicToggle' };
@@ -489,6 +522,7 @@ function parseSquareInfo(norm) {
 //  { type: 'attention' } | { type: 'material' } | { type: 'opening' }
 //  { type: 'squareInfo', square: 'e4' }
 //  { type: 'musicToggle' } | { type: 'musicVolume', delta }
+//  { type: 'undo' } | { type: 'drawOffer' } | { type: 'suspend' }
 //  null se il testo non è un comando riconosciuto
 export function parseCommandText(rawText) {
   // La dettatura aggiunge spesso un punto finale ("S3.", "Tempo."): senza
@@ -499,6 +533,9 @@ export function parseCommandText(rawText) {
   if (CMD_HELP_RE.test(t)) return { type: 'help' };
   if (CMD_DIAGNOSTICS_RE.test(t)) return { type: 'diagnostics' };
   if (CMD_CLOCK_RE.test(t)) return { type: 'clock' };
+  if (CMD_UNDO_RE.test(t)) return { type: 'undo' };
+  if (CMD_DRAW_RE.test(t)) return { type: 'drawOffer' };
+  if (CMD_SUSPEND_RE.test(t)) return { type: 'suspend' };
 
   let m = CMD_LAST_MOVES_RE.exec(t);
   if (m) return m[1] ? { type: 'lastMoves', count: Number(m[1]) } : { type: 'lastMove' };

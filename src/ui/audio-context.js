@@ -13,6 +13,46 @@
 let sharedContext = null;
 let contextUnavailable = false;
 
+// Presentazione del 21/11/2026: su iPhone, giocando con la DETTATURA (senza
+// tastiera), musica e suoni del set non partivano; la musica è comparsa da
+// sola minuti dopo e poi si è "incantata" come un disco rotto. Causa: la
+// dettatura usa il microfono, iOS interrompe l'audio della pagina e il
+// contesto Web Audio resta "interrupted"/"suspended". Nessun tasto premuto
+// = nessun tentativo di riattivarlo, e quando torna attivo da solo la
+// musica (che passa dal contesto) riparte inceppata. Ora:
+//  - si riprova a riattivarlo anche su input di testo (la dettatura scrive
+//    senza keydown), ritorno del focus e a intervalli regolari;
+//  - chi suona (musica) viene avvisato quando il contesto torna "running",
+//    così può ripartire pulito invece di incepparsi;
+//  - gli ultimi cambi di stato restano registrati per il comando "diagnosi".
+const resumeListeners = new Set();
+const stateLog = [];
+let wasRunning = false;
+let watchdog = null;
+
+function logState(state) {
+  const time = new Date().toTimeString().slice(0, 8);
+  stateLog.push(`${time} ${state}`);
+  if (stateLog.length > 8) stateLog.shift();
+}
+
+function onContextStateChange() {
+  const ctx = sharedContext;
+  if (!ctx) return;
+  logState(ctx.state);
+  const running = ctx.state === 'running';
+  if (running && !wasRunning) {
+    resumeListeners.forEach((cb) => {
+      try {
+        cb();
+      } catch {
+        // un ascoltatore guasto non blocca gli altri
+      }
+    });
+  }
+  wasRunning = running;
+}
+
 export function getAudioContext() {
   if (sharedContext || contextUnavailable) return sharedContext;
   const Ctor = window.AudioContext || window.webkitAudioContext;
@@ -22,6 +62,9 @@ export function getAudioContext() {
   }
   try {
     sharedContext = new Ctor();
+    wasRunning = sharedContext.state === 'running';
+    logState(`creato ${sharedContext.state} ${sharedContext.sampleRate} Hz`);
+    sharedContext.addEventListener('statechange', onContextStateChange);
   } catch {
     contextUnavailable = true;
     sharedContext = null;
@@ -36,9 +79,49 @@ export function isAudioContextRunning() {
 
 export function resumeAudioContext() {
   const ctx = getAudioContext();
-  if (ctx && ctx.state !== 'running' && typeof ctx.resume === 'function') {
-    ctx.resume().catch(() => {});
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && typeof ctx.resume === 'function') {
+    try {
+      const p = ctx.resume();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch {
+      // resume rifiutato (nessun gesto): si riproverà
+    }
   }
+}
+
+// Prova a riattivare il contesto e aspetta al massimo timeoutMs: risolve
+// true se ora è attivo.
+export function ensureAudioRunning(timeoutMs = 300) {
+  const ctx = getAudioContext();
+  if (!ctx) return Promise.resolve(false);
+  if (ctx.state === 'running') return Promise.resolve(true);
+  resumeAudioContext();
+  return new Promise((resolve) => {
+    let timer = null;
+    const done = () => {
+      clearTimeout(timer);
+      ctx.removeEventListener('statechange', check);
+      resolve(ctx.state === 'running');
+    };
+    const check = () => {
+      if (ctx.state === 'running') done();
+    };
+    ctx.addEventListener('statechange', check);
+    timer = setTimeout(done, timeoutMs);
+  });
+}
+
+// cb viene chiamata ogni volta che il contesto torna "running" dopo essere
+// stato sospeso o interrotto. Ritorna la funzione per staccarla.
+export function onAudioResumed(cb) {
+  resumeListeners.add(cb);
+  return () => resumeListeners.delete(cb);
+}
+
+export function audioDiagnostics() {
+  const ctx = sharedContext;
+  const state = ctx ? `${ctx.state}, ${ctx.sampleRate} Hz` : 'non ancora creato';
+  return `contesto ${state}; cambi: ${stateLog.join(', ') || 'nessuno'}`;
 }
 
 export function unlockAudioOnUserGesture() {
@@ -55,9 +138,25 @@ export function unlockAudioOnUserGesture() {
   events.forEach((type) => {
     document.addEventListener(type, resumeAudioContext, { capture: true, passive: true });
   });
+  // La dettatura scrive nel campo senza alcun keydown: anche l'input e il
+  // ritorno del focus valgono come occasione per riattivare l'audio.
+  ['input', 'focusin'].forEach((type) => {
+    document.addEventListener(type, resumeAudioContext, { capture: true, passive: true });
+  });
+  window.addEventListener('focus', resumeAudioContext);
+  window.addEventListener('pageshow', resumeAudioContext);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') resumeAudioContext();
   });
+  // Dopo un'interruzione (microfono della dettatura, chiamata, Siri) iOS
+  // permette di riprendere senza gesto, ma nessuno glielo chiede: un
+  // controllo leggero ogni 1,5 s lo fa. Se il contesto è attivo non fa nulla.
+  if (!watchdog) {
+    watchdog = setInterval(() => {
+      if (!sharedContext || document.visibilityState !== 'visible') return;
+      if (sharedContext.state !== 'running') resumeAudioContext();
+    }, 1500);
+  }
 }
 
 // Decodifica compatibile anche con le versioni di Safari che conoscono solo

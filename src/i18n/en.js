@@ -374,4 +374,18 @@ export default {
   'Posizione finale, dopo {n} semimosse.': 'Final position, after {n} half-moves.',
   'Partita pronta da riprodurre, {n} semimosse, set {set}. Usa Riproduci, oppure Mossa successiva per andare avanti una mossa alla volta.':
     'Game ready to replay, {n} half-moves, {set} set. Use Play, or Next move to go forward one move at a time.',
+  // Annulla mossa, chiedi patta, sospendi a comando (21/11/2026)
+  "Annulla mossa": "Undo move",
+  "Chiedi patta": "Offer a draw",
+  "Non hai ancora mosse da annullare.": "You have no moves to undo yet.",
+  "Annullate la tua mossa, {mine}, e la risposta dell'avversario, {opp}. Tocca a te.": "Undone: your move, {mine}, and the opponent's reply, {opp}. Your turn.",
+  "Mossa annullata: {mine}. Tocca a te.": "Move undone: {mine}. Your turn.",
+  "Stockfish rifiuta la patta": "Stockfish declines the draw",
+  "Va bene, si gioca": "All right, let's play",
+  "z (oppure: annulla)": "z (or: undo)",
+  "= (oppure: patta)": "= (or: draw)",
+  "q (oppure: sospendi)": "q (or: suspend)",
+  "annulla la tua ultima mossa (e la risposta di Stockfish, se è già arrivata) per rifarla. A voce anche: annulla mossa, torna indietro. C'è anche il pulsante \"Annulla mossa\"": "undoes your last move (and Stockfish's reply, if it already came) so you can play it again. Spoken: undo move, take back. There is also the \"Undo move\" button",
+  "chiedi la patta a Stockfish. A voce anche: chiedi patta, offro patta. C'è anche il pulsante \"Chiedi patta\". Provaci pure, ma non farti illusioni": "offers Stockfish a draw. Spoken: offer draw, offer a draw. There is also the \"Offer a draw\" button. Feel free to try, but don't get your hopes up",
+  "salva la partita e torna al menu: la riprendi dalla schermata iniziale. A voce anche: sospendi partita, salva ed esci. C'è anche il pulsante \"Sospendi e torna al menu\"": "saves the game and goes back to the menu: you resume it from the home screen. Spoken: suspend game, save and exit. There is also the \"Suspend and back to menu\" button",
 };

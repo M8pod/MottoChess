@@ -22,9 +22,11 @@ import { pieceSetLabel } from '../../themes/pieces.js';
 import { boardColorsFor } from '../board-colors.js';
 import { BoardView } from '../board.js';
 import { ChessClock } from '../clock.js';
-import { askPromotionChoice, askResignConfirmation, showHelpDialog } from '../modal.js';
+import { askPromotionChoice, askResignConfirmation, showHelpDialog, openDialog } from '../modal.js';
+import { drawRefusalText } from '../../themes/draw-refusals.js';
 import { applyPgnMetadata, outcomeTexts, saveGame } from '../../pgn/pgn.js';
 import { AmbientPlayer } from '../ambient-player.js';
+import { audioDiagnostics } from '../audio-context.js';
 import { saveGameProgress, loadGameProgress, clearGameProgress } from '../../session/game-progress.js';
 import { openingNameForFen, lastOpeningName, OPENING_MAX_PLY } from '../../themes/openings.js';
 import { analyseGame, buildAnalysisText, progressText } from '../../analysis/game-analysis.js';
@@ -163,7 +165,15 @@ export function renderGameScreen(container, ctx, payload) {
   const suspendBtn = document.createElement('button');
   suspendBtn.type = 'button';
   suspendBtn.textContent = t('Sospendi e torna al menu');
-  functionBox.append(resignBtn, helpBtn, suspendBtn);
+  // Annulla la propria ultima mossa e chiedi patta (21/11/2026): anche a
+  // comando, "z"/"annulla" e "="/"patta".
+  const undoBtn = document.createElement('button');
+  undoBtn.type = 'button';
+  undoBtn.textContent = t('Annulla mossa');
+  const drawBtn = document.createElement('button');
+  drawBtn.type = 'button';
+  drawBtn.textContent = t('Chiedi patta');
+  functionBox.append(undoBtn, drawBtn, resignBtn, helpBtn, suspendBtn);
   container.appendChild(functionBox);
 
   // Voce e musica durante la partita (richiesta dei tester, 11/11/2026): lo
@@ -746,20 +756,32 @@ export function renderGameScreen(container, ctx, payload) {
   function soundsThenVoice(soundCalls, texts) {
     const pace = paceFor(settings);
     narrator.msPerChar = pace.msPerChar;
+    // Se nel frattempo una mossa viene annullata, la sua lettura non parte.
+    const epoch = moveEpoch;
     const run = (async () => {
       for (const play of soundCalls) {
         await play();
-        if (destroyed) return;
+        if (destroyed || epoch !== moveEpoch) return;
       }
       if (soundCalls.length) await delay(pace.pauseMs);
-      if (destroyed) return;
+      if (destroyed || epoch !== moveEpoch) return;
       texts.filter(Boolean).forEach((text) => narrator.announce(text));
     })();
     audioSequence = run.catch(() => {});
     return run;
   }
 
+  // --- Annulla mossa (21/11/2026) ---
+  // moveEpoch cambia a ogni annullamento: una mossa ancora "in volo" (voce
+  // che la sta leggendo, Stockfish che sta pensando) nata prima
+  // dell'annullamento si accorge di essere vecchia e non prosegue.
+  // clockBefore[n] = orologio nel momento in cui è stata giocata la
+  // semimossa n (prima dell'incremento): annullando, si torna a quei tempi.
+  let moveEpoch = 0;
+  const clockBefore = [];
+
   async function afterMoveApplied(moveObj) {
+    const epoch = moveEpoch;
     // Qualunque sia la strada della mossa (tocco, testo, motore), una
     // selezione fatta prima sulla scacchiera non vale più: prima restava
     // evidenziata (e annunciata come "selezionata") dopo una mossa scritta.
@@ -768,7 +790,10 @@ export function renderGameScreen(container, ctx, payload) {
 
     const soundCtx = soundCtxFor(moveObj.color, moveObj.piece);
     const status = gameCore.status();
-    if (clock) clock.addIncrement(moveObj.color);
+    if (clock) {
+      clockBefore[gameCore.history().length - 1] = clock.snapshot();
+      clock.addIncrement(moveObj.color);
+    }
     // La scacchiera si aggiorna subito; suoni e voce seguono il loro ritmo.
     const rendered = renderBoardAndControls();
 
@@ -782,10 +807,11 @@ export function renderGameScreen(container, ctx, payload) {
       moveText(moveObj, { isCheck: status.isCheck, isCheckmate: status.isCheckmate, announceMate: false }),
       moveObj.isPromotion() ? promotionConfirmationText(moveObj.promotion) : null,
     ]);
-    if (destroyed) return;
+    if (destroyed || epoch !== moveEpoch) return;
     announceOpeningIfNew();
 
     await rendered;
+    if (epoch !== moveEpoch) return;
 
     if (checkGameOverAfterMove(moveObj.color)) return;
 
@@ -812,7 +838,14 @@ export function renderGameScreen(container, ctx, payload) {
     if (engineThinking) return;
     engineThinking = true;
     try {
-      await runEngineMove();
+      // Se durante la riflessione la mossa è stata annullata e il giocatore
+      // ha già rigiocato, la risposta va calcolata di nuovo sulla posizione
+      // nuova: per questo si ripete finché tocca al motore.
+      let guard = 0;
+      while (!gameOver && !destroyed && gameCore.turn !== session.color && guard < 5) {
+        guard += 1;
+        await runEngineMove();
+      }
     } finally {
       engineThinking = false;
     }
@@ -821,6 +854,7 @@ export function renderGameScreen(container, ctx, payload) {
   async function runEngineMove() {
     await engineReady;
     if (gameOver || destroyed || gameCore.turn === session.color) return;
+    const epoch = moveEpoch;
     engine.setPositionFen(gameCore.fen);
     const goOpts = clock
       ? {
@@ -831,11 +865,11 @@ export function renderGameScreen(container, ctx, payload) {
         }
       : {};
     const uci = await engine.bestMove(goOpts);
-    if (gameOver || destroyed || !uci) return;
+    if (gameOver || destroyed || !uci || epoch !== moveEpoch) return;
     // Il suono della risposta parte solo dopo che la voce ha letto la mossa
     // precedente (o la frase d'inizio partita).
     await waitUntilQuiet();
-    if (gameOver || destroyed) return;
+    if (gameOver || destroyed || epoch !== moveEpoch) return;
     const moveObj = gameCore.applyUci(uci);
     await afterMoveApplied(moveObj);
   }
@@ -993,8 +1027,107 @@ export function renderGameScreen(container, ctx, payload) {
     narrator.announce(`${t('Volume musica {n} per cento.', { n: percent(settings.volumeAmbient) })}${off}`);
   }
 
+  // Annulla la propria ultima mossa (comando "z" / "annulla", pulsante
+  // "Annulla mossa"): toglie la mossa del giocatore e, se è già arrivata, la
+  // risposta di Stockfish; gli orologi tornano ai tempi di quel momento.
+  // Pensato per chi ha sbagliato a scrivere o a dettare.
+  function undoLastMove() {
+    if (gameOver) {
+      narrator.announce(t('La partita è terminata.'));
+      return;
+    }
+    const history = gameCore.history({ verbose: true });
+    let lastIdx = -1;
+    for (let i = history.length - 1; i >= 0; i--) {
+      if (history[i].color === session.color) {
+        lastIdx = i;
+        break;
+      }
+    }
+    if (lastIdx < 0) {
+      narrator.announce(t('Non hai ancora mosse da annullare.'));
+      return;
+    }
+    const removed = [];
+    while (gameCore.history().length > lastIdx) {
+      const move = gameCore.undo();
+      if (!move) break;
+      removed.unshift(move);
+    }
+    // Ciò che era ancora in corso per le mosse tolte (voce, Stockfish che
+    // pensa) non deve più proseguire.
+    moveEpoch += 1;
+    if (engineThinking && engine) engine.stop();
+    selectedSquare = null;
+    legalTargetsForSelected = new Map();
+    if (clock) {
+      if (clockBefore[lastIdx]) clock.restore(clockBefore[lastIdx]);
+      clockBefore.length = lastIdx;
+      updateClockDisplay(clock.remaining);
+      clock.start(gameCore.turn);
+    }
+    lastOpening = lastOpeningName(historyFens());
+    persistProgress();
+    renderBoardAndControls();
+
+    const mine = removed.find((m) => m.color === session.color);
+    const opp = removed.find((m) => m.color !== session.color);
+    const text = opp
+      ? t("Annullate la tua mossa, {mine}, e la risposta dell'avversario, {opp}. Tocca a te.", {
+          mine: moveText(mine),
+          opp: moveText(opp),
+        })
+      : t('Mossa annullata: {mine}. Tocca a te.', { mine: moveText(mine) });
+    soundsThenVoice([() => sound.playGame('deselect', soundCtxFor(session.color))], [text]);
+    focusInput();
+  }
+
+  // Chiedi patta (comando "=" / "patta", pulsante "Chiedi patta"): easter
+  // egg, Stockfish rifiuta sempre con una battuta. La battuta è il testo del
+  // dialogo, letto dallo screen reader all'apertura.
+  let drawRequests = 0;
+  async function offerDraw() {
+    if (gameOver) {
+      narrator.announce(t('La partita è terminata.'));
+      return;
+    }
+    drawRequests += 1;
+    const body = document.createElement('p');
+    body.textContent = drawRefusalText(drawRequests);
+    sound.playGame('illegal', soundCtxFor(session.color === 'w' ? 'b' : 'w'));
+    await openDialog({
+      titleText: t('Stockfish rifiuta la patta'),
+      bodyNode: body,
+      buttons: [{ label: t('Va bene, si gioca'), value: true, primary: true, autofocus: true }],
+    });
+    focusInput();
+  }
+
+  // Sospendi (comando "q" / "sospendi", pulsante "Sospendi e torna al
+  // menu"): la partita resta salvata e si riprende dalla schermata iniziale.
+  let suspending = false;
+  function suspendGame() {
+    if (gameOver) {
+      navigate('home');
+      return;
+    }
+    suspending = true;
+    persistProgress();
+    narrator.announce(t('Partita sospesa. Puoi riprenderla dalla schermata iniziale.'));
+    navigate('home');
+  }
+
   function handleCommand(command) {
     switch (command.type) {
+      case 'undo':
+        undoLastMove();
+        break;
+      case 'drawOffer':
+        offerDraw();
+        break;
+      case 'suspend':
+        suspendGame();
+        break;
       case 'pieces':
         announcePieces(command.piece, command.color);
         break;
@@ -1024,9 +1157,11 @@ export function renderGameScreen(container, ctx, payload) {
         break;
       case 'diagnostics':
         narrator.announce(
-          focusLog.length
-            ? `${t('Ultimi eventi del cursore:')} ${focusLog.join('. ')}.`
-            : t('Nessuna perdita del cursore registrata in questa partita.')
+          `${
+            focusLog.length
+              ? `${t('Ultimi eventi del cursore:')} ${focusLog.join('. ')}.`
+              : t('Nessuna perdita del cursore registrata in questa partita.')
+          } Audio: ${audioDiagnostics()}; ${ambient.diagnostics()}.`
         );
         break;
       case 'clock':
@@ -1109,17 +1244,9 @@ export function renderGameScreen(container, ctx, payload) {
     endGame({ kind: 'resign', loser: session.color });
   });
 
-  let suspending = false;
-  suspendBtn.addEventListener('click', () => {
-    if (gameOver) {
-      navigate('home');
-      return;
-    }
-    suspending = true;
-    persistProgress();
-    narrator.announce(t('Partita sospesa. Puoi riprenderla dalla schermata iniziale.'));
-    navigate('home');
-  });
+  suspendBtn.addEventListener('click', () => suspendGame());
+  undoBtn.addEventListener('click', () => undoLastMove());
+  drawBtn.addEventListener('click', () => offerDraw());
 
   function resumeAnnouncement() {
     const colorText = session.color === 'w' ? t('il bianco') : t('il nero');

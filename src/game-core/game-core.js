@@ -45,6 +45,11 @@ export class GameCore {
     return this.applyMove({ from, to, promotion });
   }
 
+  // Toglie l'ultima semimossa; ritorna la mossa tolta (null se non ce n'è).
+  undo() {
+    return this.chess.undo();
+  }
+
   history({ verbose = true } = {}) {
     return this.chess.history({ verbose });
   }

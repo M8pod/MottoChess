@@ -375,4 +375,18 @@ export default {
   'Posizione finale, dopo {n} semimosse.': 'Posición final, después de {n} medias jugadas.',
   'Partita pronta da riprodurre, {n} semimosse, set {set}. Usa Riproduci, oppure Mossa successiva per andare avanti una mossa alla volta.':
     'Partida lista para reproducir, {n} medias jugadas, set {set}. Usa Reproducir, o Jugada siguiente para avanzar de una en una.',
+  // Annulla mossa, chiedi patta, sospendi a comando (21/11/2026)
+  "Annulla mossa": "Deshacer jugada",
+  "Chiedi patta": "Ofrecer tablas",
+  "Non hai ancora mosse da annullare.": "Todavía no tienes jugadas que deshacer.",
+  "Annullate la tua mossa, {mine}, e la risposta dell'avversario, {opp}. Tocca a te.": "Deshechas tu jugada, {mine}, y la respuesta del rival, {opp}. Te toca.",
+  "Mossa annullata: {mine}. Tocca a te.": "Jugada deshecha: {mine}. Te toca.",
+  "Stockfish rifiuta la patta": "Stockfish rechaza las tablas",
+  "Va bene, si gioca": "Vale, a jugar",
+  "z (oppure: annulla)": "z (o: deshacer)",
+  "= (oppure: patta)": "= (o: tablas)",
+  "q (oppure: sospendi)": "q (o: suspender)",
+  "annulla la tua ultima mossa (e la risposta di Stockfish, se è già arrivata) per rifarla. A voce anche: annulla mossa, torna indietro. C'è anche il pulsante \"Annulla mossa\"": "deshace tu última jugada (y la respuesta de Stockfish, si ya llegó) para volver a hacerla. A voz: deshacer jugada, anular jugada. También está el botón \"Deshacer jugada\"",
+  "chiedi la patta a Stockfish. A voce anche: chiedi patta, offro patta. C'è anche il pulsante \"Chiedi patta\". Provaci pure, ma non farti illusioni": "ofrece tablas a Stockfish. A voz: ofrecer tablas, propongo tablas. También está el botón \"Ofrecer tablas\". Inténtalo, pero no te hagas ilusiones",
+  "salva la partita e torna al menu: la riprendi dalla schermata iniziale. A voce anche: sospendi partita, salva ed esci. C'è anche il pulsante \"Sospendi e torna al menu\"": "guarda la partida y vuelve al menú: la reanudas desde la pantalla de inicio. A voz: suspender partida, guardar y salir. También está el botón \"Suspender y volver al menú\"",
 };

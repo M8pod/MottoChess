@@ -375,4 +375,18 @@ export default {
   'Posizione finale, dopo {n} semimosse.': 'Position finale, après {n} demi-coups.',
   'Partita pronta da riprodurre, {n} semimosse, set {set}. Usa Riproduci, oppure Mossa successiva per andare avanti una mossa alla volta.':
     'Partie prête à rejouer, {n} demi-coups, jeu {set}. Utilisez Lecture, ou Coup suivant pour avancer coup par coup.',
+  // Annulla mossa, chiedi patta, sospendi a comando (21/11/2026)
+  "Annulla mossa": "Annuler le coup",
+  "Chiedi patta": "Proposer nulle",
+  "Non hai ancora mosse da annullare.": "Vous n'avez encore aucun coup à annuler.",
+  "Annullate la tua mossa, {mine}, e la risposta dell'avversario, {opp}. Tocca a te.": "Annulés : votre coup, {mine}, et la réponse de l'adversaire, {opp}. À vous de jouer.",
+  "Mossa annullata: {mine}. Tocca a te.": "Coup annulé : {mine}. À vous de jouer.",
+  "Stockfish rifiuta la patta": "Stockfish refuse la nulle",
+  "Va bene, si gioca": "D'accord, on joue",
+  "z (oppure: annulla)": "z (ou : annuler)",
+  "= (oppure: patta)": "= (ou : nulle)",
+  "q (oppure: sospendi)": "q (ou : suspendre)",
+  "annulla la tua ultima mossa (e la risposta di Stockfish, se è già arrivata) per rifarla. A voce anche: annulla mossa, torna indietro. C'è anche il pulsante \"Annulla mossa\"": "annule votre dernier coup (et la réponse de Stockfish, si elle est déjà arrivée) pour le rejouer. À la voix : annuler le coup, reprendre le coup. Il y a aussi le bouton « Annuler le coup »",
+  "chiedi la patta a Stockfish. A voce anche: chiedi patta, offro patta. C'è anche il pulsante \"Chiedi patta\". Provaci pure, ma non farti illusioni": "propose la nulle à Stockfish. À la voix : proposer nulle, je propose nulle. Il y a aussi le bouton « Proposer nulle ». Essayez, mais ne vous faites pas d'illusions",
+  "salva la partita e torna al menu: la riprendi dalla schermata iniziale. A voce anche: sospendi partita, salva ed esci. C'è anche il pulsante \"Sospendi e torna al menu\"": "sauvegarde la partie et revient au menu : vous la reprenez depuis l'écran d'accueil. À la voix : suspendre la partie, sauvegarder et quitter. Il y a aussi le bouton « Suspendre et revenir au menu »",
 };

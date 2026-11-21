@@ -27,6 +27,7 @@ import {
   getAudioContext,
   isAudioContextRunning,
   resumeAudioContext,
+  ensureAudioRunning,
   decodeAudio,
 } from './audio-context.js';
 
@@ -281,14 +282,22 @@ export class SoundManager {
       });
 
     const ctx = getAudioContext();
-    if (!ctx || !isAudioContextRunning()) {
-      // Contesto non ancora sbloccato (nessun gesto dell'utente finora) o
-      // Web Audio assente: si prova a sbloccarlo per i prossimi suoni e
-      // intanto si usa <audio>, così questo suono non va perso.
+    if (!ctx) return waitForElement(this._playWithElement(src, gainValue));
+    if (!isAudioContextRunning()) {
+      // Contesto sospeso o interrotto (su iPhone: dopo la dettatura col
+      // microfono). Prima si suonava subito con <audio>, che fuori da un
+      // gesto iOS blocca: i suoni del set sparivano. Ora si prova a
+      // riattivarlo (al massimo 400 ms) e solo se non riparte si ripiega
+      // su <audio>, così questo suono non va perso.
       resumeAudioContext();
-      return waitForElement(this._playWithElement(src, gainValue));
+      return ensureAudioRunning(400).then((running) =>
+        running ? this._playBuffer(ctx, src, gainValue, waitFor, waitForElement) : waitForElement(this._playWithElement(src, gainValue))
+      );
     }
+    return this._playBuffer(ctx, src, gainValue, waitFor, waitForElement);
+  }
 
+  _playBuffer(ctx, src, gainValue, waitFor, waitForElement) {
     return this._loadBuffer(src).then((buffer) => {
       if (!buffer) return waitForElement(this._playWithElement(src, gainValue));
       try {

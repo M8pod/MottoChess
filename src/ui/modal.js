@@ -123,7 +123,9 @@ const HELP_COMMANDS = [
   ['aiuto', 'apre questo elenco comandi'],
   ['diagnosi', 'annuncia gli ultimi spostamenti del cursore fuori dal campo comandi (utile per segnalare problemi)'],
   ['Scacchiera con tastiera', 'frecce per spostarsi fra le caselle, Invio o Spazio per selezionare e muovere'],
-  ['Sospendi', 'il pulsante "Sospendi e torna al menu" salva la partita: la riprendi dalla schermata iniziale'],
+  ['z (oppure: annulla)', 'annulla la tua ultima mossa (e la risposta di Stockfish, se è già arrivata) per rifarla. A voce anche: annulla mossa, torna indietro. C\'è anche il pulsante "Annulla mossa"'],
+  ['= (oppure: patta)', 'chiedi la patta a Stockfish. A voce anche: chiedi patta, offro patta. C\'è anche il pulsante "Chiedi patta". Provaci pure, ma non farti illusioni'],
+  ['q (oppure: sospendi)', 'salva la partita e torna al menu: la riprendi dalla schermata iniziale. A voce anche: sospendi partita, salva ed esci. C\'è anche il pulsante "Sospendi e torna al menu"'],
 ];
 
 export async function showHelpDialog() {

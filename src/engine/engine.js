@@ -145,6 +145,12 @@ export class Engine {
     return [...candidates.entries()].sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   }
 
+  // Interrompe la riflessione in corso: bestMove() si risolve subito con la
+  // mossa trovata fin lì, che il chiamante può scartare (annulla mossa).
+  stop() {
+    this._command('stop');
+  }
+
   destroy() {
     if (this.worker) {
       this.worker.terminate();
