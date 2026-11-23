@@ -33,9 +33,14 @@ Struttura dei blocchi, da mantenere:
    9. Set di pezzi, suoni e musica (con le foto dei set)
    10. Colori per chi vede poco
    11. Le altre impostazioni
-   12. Partite salvate e riproduzione
+   12. Partite salvate e riproduzione (con il pulsante Analisi della partita)
+   13. L'analisi di fine partita (aggiunto il 23/11/2026: impostazioni, due linguaggi, schermata
+       Analisi, scacchiera e domande, colori per chi vede poco, testo e file)
 6. "Provatelo e scrivetemi", con il secondo pulsante "Gioca subito" e il link scritto al gioco
 7. Pattern sincronizzato **bloccone** (`wp:block ref 3361`)
+
+Nel gioco c'è il collegamento a questa pagina (src/ui/manual-link.js): pulsante "Manuale di gioco"
+in home, in fondo all'aiuto dei comandi e in Impostazioni > Informazioni.
 
 Le foto delle schermate sono i media 7574–7581: se una schermata cambia, rifare la foto
 (formato iPhone) e sostituirla. Ogni immagine deve avere un testo alternativo che la descriva
