@@ -239,7 +239,11 @@ export function collectCandidate(line, candidates) {
   let cp;
   if (kind === 'mate') cp = value > 0 ? MATE_CP - value : -MATE_CP - value;
   else cp = value;
-  candidates.set(k, { move: parts[pvAt + 1], cp });
+  // pv: la variante intera (mosse UCI), serve all'analisi di fine partita
+  // per capire PERCHÉ una mossa era sbagliata (cosa poteva fare l'avversario).
+  const pv = [];
+  for (let i = pvAt + 1; i < parts.length && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(parts[i]); i++) pv.push(parts[i]);
+  candidates.set(k, { move: parts[pvAt + 1], cp, pv });
 }
 
 // Scelta "umana" fra le mosse valutate (vedi commento sui livelli 1-10).

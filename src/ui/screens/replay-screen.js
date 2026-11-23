@@ -49,7 +49,7 @@ export function pieceSetFromHeaders(headers) {
   return match ? match.value : 'classico';
 }
 
-function playerColorFromHeaders(headers) {
+export function playerColorFromHeaders(headers) {
   const playerNames = ['Giocatore', 'Player', 'Jugador', 'Joueur'];
   if (playerNames.includes(headers.White)) return 'w';
   if (playerNames.includes(headers.Black)) return 'b';

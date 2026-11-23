@@ -113,7 +113,16 @@ export const DEFAULT_SETTINGS = {
   // che la voce abbia finito. 'veloce' | 'normale' | 'lento', vedi PACES.
   narrationPace: 'normale',
   announceOpenings: true,
-  postGameAnalysis: true,
+  // Analisi di fine partita (rifatta il 23/11/2026, richiesta di Roberto):
+  // SPENTA per chi apre l'app la prima volta. Chi l'aveva già accesa la
+  // ritrova accesa (vale il valore salvato).
+  postGameAnalysis: false,
+  analysisMode: 'completa', // 'completa' | 'scelgo'
+  // Parti dell'analisi con "Scelgo io" (vedi PART_KEYS in analysis-text.js).
+  analysisParts: { summary: true, opening: true, middlegame: true, endgame: true, best: true, worst: true, allMoves: false },
+  analysisLanguage: 'esteso', // 'esteso' | 'scacchistico'
+  analysisPlayback: 'tutto', // 'tutto' | 'frase' (si ferma dopo ogni frase)
+  analysisQuality: 'veloce', // 'veloce' | 'accurata'
   timeWarning10Enabled: true,
   timeWarning5Enabled: true,
   timeElapsedEvery10MinEnabled: true,
@@ -147,6 +156,7 @@ export function loadSettings() {
       ...structuredClone(DEFAULT_SETTINGS),
       ...parsed,
       pgn: { ...DEFAULT_SETTINGS.pgn, ...(parsed.pgn || {}) },
+      analysisParts: { ...DEFAULT_SETTINGS.analysisParts, ...(parsed.analysisParts || {}) },
     };
     if (parsed.settingsVersion !== SETTINGS_VERSION) {
       merged.volumeAmbient = DEFAULT_SETTINGS.volumeAmbient;

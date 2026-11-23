@@ -16,6 +16,9 @@ import { Chess } from '../vendor/chess.js';
 import { MATE_CP } from '../engine/engine.js';
 import { getLanguage } from '../i18n/i18n.js';
 import { moveToCompactText, moveToExpandedText } from '../themes/i18n-voice.js';
+import { openingNameForFen, OPENING_MAX_PLY } from '../themes/openings.js';
+import { explainMistake, explainGoodMove, phasesForGame } from './motifs.js';
+import { buildSections, sectionsToText, hasNewTexts } from './analysis-text.js';
 
 const MATE_THRESHOLD = MATE_CP - 1000;
 
@@ -46,16 +49,33 @@ export function msPerPosition(plies) {
   return 380;
 }
 
-export function estimateSeconds(plies) {
-  const sec = ((plies + 1) * (msPerPosition(plies) + 120)) / 1000;
+export function estimateSeconds(plies, quality = 'veloce') {
+  const sec = ((plies + 1) * (msPerPosition(plies) * (quality === 'accurata' ? 2.5 : 1) + 120)) / 1000;
   return Math.max(5, Math.round(sec / 5) * 5);
+}
+
+// Precisione di una singola mossa (0-100) dalla perdita in probabilità di
+// vittoria, formula di Lichess.
+export function moveAccuracy(loss) {
+  return Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * loss) - 3.1669));
+}
+
+// Precisione della partita: media fra media aritmetica e media armonica
+// delle mosse (l'armonica pesa di più gli errori gravi, come su Lichess).
+export function gameAccuracy(list) {
+  if (!list.length) return null;
+  const mean = list.reduce((a, b) => a + b, 0) / list.length;
+  const harmonic = list.length / list.reduce((a, b) => a + 1 / Math.max(b, 1), 0);
+  return Math.round((mean + harmonic) / 2);
 }
 
 // moves: cronologia verbose di chess.js (dalla posizione iniziale).
 // engine: istanza di Engine già inizializzata, dedicata all'analisi.
-// Ritorna { plies, playerMoves, items } oppure null se annullata.
-export async function analyseGame({ moves, playerColor, engine, isCancelled = () => false }) {
-  const ms = msPerPosition(moves.length);
+// quality: 'veloce' | 'accurata' (l'accurata pensa più del doppio).
+// Ritorna il "rapporto" della partita (vedi buildReport) oppure null se
+// annullata.
+export async function analyseGame({ moves, playerColor, engine, isCancelled = () => false, quality = 'veloce' }) {
+  const ms = Math.round(msPerPosition(moves.length) * (quality === 'accurata' ? 2.5 : 1));
   const fens = [moves.length ? moves[0].before : new Chess().fen(), ...moves.map((m) => m.after)];
   const evals = [];
   for (let i = 0; i < fens.length; i++) {
@@ -68,55 +88,140 @@ export async function analyseGame({ moves, playerColor, engine, isCancelled = ()
     // Due mosse dove muove il giocatore (per sapere se la sua era l'unica
     // buona), una dove muove l'avversario.
     const multipv = chess.turn() === playerColor ? 2 : 1;
-    const lines = await engine.analyse(fens[i], { ms, multipv });
+    const lines = await engine.analyse(fens[i], { ms, multipv, depth: quality === 'accurata' ? 18 : 14 });
     evals.push({ lines });
   }
   if (isCancelled()) return null;
+  return buildReport({ moves, fens, evals, playerColor });
+}
 
-  const items = [];
-  moves.forEach((move, i) => {
-    if (move.color !== playerColor) return;
+// Perdita di una mossa (0-100). Di base è la perdita in probabilità di
+// vittoria, come su Lichess. Ma in una partita già persa (o già vinta)
+// regalare la dama costa quasi zero in probabilità, e un principiante deve
+// saperlo lo stesso: se nessuna delle due valutazioni è un matto e la
+// partita non era già stravinta o straperduta, conta anche il materiale
+// perso (3 pedoni circa = errore, 6 = errore grave).
+export function effectiveLoss(bestCp, playedCp) {
+  const byWin = Math.max(0, winPercent(bestCp) - winPercent(playedCp));
+  const noMate = Math.abs(bestCp) < MATE_THRESHOLD && Math.abs(playedCp) < MATE_THRESHOLD;
+  if (!noMate || Math.abs(bestCp) >= 1200) return byWin;
+  const byCp = Math.max(0, bestCp - playedCp) / 30;
+  return Math.max(byWin, Math.min(byCp, 40));
+}
+
+// Valutazione (dal punto di vista di chi ha appena mosso) della posizione
+// dopo una mossa, presa dalla posizione successiva.
+function cpAfter(after) {
+  if (!after) return null;
+  if (after.terminal === 'mate') return MATE_CP;
+  if (after.terminal === 'draw') return 0;
+  if (after.lines && after.lines.length) return -after.lines[0].cp;
+  return null;
+}
+
+// Il rapporto: tutto quello che serve per scrivere l'analisi, senza testi.
+// Logica pura, provabile senza motore (gli si passano le valutazioni).
+export function buildReport({ moves, fens, evals, playerColor }) {
+  const phases = phasesForGame(fens);
+  let bookPly = -1;
+  let openingName = null;
+  fens.slice(1, OPENING_MAX_PLY + 1).forEach((fen, i) => {
+    const name = openingNameForFen(fen);
+    if (name) {
+      openingName = name;
+      bookPly = i;
+    }
+  });
+
+  const plies = moves.map((move, i) => {
     const before = evals[i];
     const after = evals[i + 1];
-    if (!before || !before.lines || before.lines.length === 0) return;
+    const entry = { ply: i, moveNumber: Math.floor(i / 2) + 1, color: move.color, move, phase: phases[i + 1] || phases[i], mine: move.color === playerColor };
+    if (!before || !before.lines || !before.lines.length) return entry;
     const best = before.lines[0];
     const uci = `${move.from}${move.to}${move.promotion || ''}`;
-    let playedCp;
-    if (best.move === uci) playedCp = best.cp;
-    else if (after && after.terminal === 'mate') playedCp = MATE_CP;
-    else if (after && after.terminal === 'draw') playedCp = 0;
-    else if (after && after.lines && after.lines.length) playedCp = -after.lines[0].cp;
-    else return;
-
-    const loss = Math.max(0, winPercent(best.cp) - winPercent(playedCp));
+    const isBest = best.move === uci;
+    // Se la mossa giocata è fra quelle valutate nella stessa ricerca (le due
+    // migliori), si usa quella valutazione: confrontare due ricerche diverse
+    // dà differenze casuali, soprattutto nelle prime mosse.
+    const sameSearch = before.lines.find((l) => l.move === uci);
+    const playedCp = sameSearch ? sameSearch.cp : cpAfter(after);
+    if (playedCp === null) return entry;
+    let loss = effectiveLoss(best.cp, playedCp);
+    // Nelle prime sei mosse piccole differenze sono rumore del motore (a
+    // poca profondità le aperture sane si equivalgono): sotto 10 non contano.
+    if (i < 12 && loss < 10) loss = 0;
     const second = before.lines[1];
-    const gap = best.move === uci && second ? winPercent(best.cp) - winPercent(second.cp) : 0;
-    let bestMoveObj = null;
-    if (best.move !== uci) {
-      try {
-        const c = new Chess(fens[i]);
-        bestMoveObj = c.move({ from: best.move.slice(0, 2), to: best.move.slice(2, 4), promotion: best.move[4] });
-      } catch {
-        bestMoveObj = null;
-      }
-    }
-    items.push({
-      ply: i,
-      moveNumber: Math.floor(i / 2) + 1,
-      move,
+    let kind = classifyLoss(loss);
+    // Nelle prime sei mosse le "imprecisioni" sono quasi sempre questioni di
+    // gusto: si segnalano solo gli errori veri.
+    if (kind === 'inaccuracy' && i < 12) kind = null;
+    Object.assign(entry, {
       loss,
-      kind: classifyLoss(loss),
-      bestMove: bestMoveObj,
-      missedMate: best.cp >= MATE_THRESHOLD && playedCp < MATE_THRESHOLD,
-      isBest: best.move === uci,
-      gap,
+      kind,
+      accuracy: moveAccuracy(loss),
+      isBest,
+      winBefore: winPercent(best.cp),
+      winAfter: winPercent(playedCp),
+      gap: isBest && second ? winPercent(best.cp) - winPercent(second.cp) : 0,
       decided: winPercent(best.cp) > 97 || winPercent(best.cp) < 3,
       // Riprendere un pezzo appena mangiato è quasi sempre l'unica mossa,
       // ma è ovvia: non merita il commento "ottima mossa".
       recapture: !!(move.captured && i > 0 && moves[i - 1].captured && moves[i - 1].to === move.to),
     });
+    if (entry.mine && entry.kind) {
+      const reply = after && after.lines && after.lines.length ? after.lines[0] : null;
+      entry.explain = explainMistake({ fenBefore: fens[i], move, best, reply });
+    } else if (entry.mine && isBest && entry.gap >= 15 && !entry.decided && !entry.recapture) {
+      entry.good = explainGoodMove({ fenBefore: fens[i], move, best });
+    }
+    return entry;
   });
-  return { plies: moves.length, playerMoves: items.length, items };
+
+  const mine = plies.filter((p) => p.mine && typeof p.loss === 'number');
+  const theirs = plies.filter((p) => !p.mine && typeof p.loss === 'number');
+  const counts = { blunder: 0, mistake: 0, inaccuracy: 0 };
+  mine.forEach((p) => {
+    if (p.kind) counts[p.kind] += 1;
+  });
+
+  const phaseStats = {};
+  ['opening', 'middlegame', 'endgame'].forEach((ph) => {
+    const list = mine.filter((p) => p.phase === ph);
+    if (!list.length) return;
+    phaseStats[ph] = {
+      moves: list.length,
+      accuracy: gameAccuracy(list.map((p) => p.accuracy)),
+      errors: list.filter((p) => p.kind),
+      firstMove: list[0].moveNumber,
+      lastMove: list[list.length - 1].moveNumber,
+    };
+  });
+
+  // Momento decisivo: la mossa (tua o dell'avversario) che ha spostato di
+  // più la partita, purché l'abbia fatta cambiare di segno o quasi.
+  let decisive = null;
+  plies.forEach((p) => {
+    if (typeof p.loss !== 'number' || p.loss < 20) return;
+    if (!decisive || p.loss > decisive.loss) decisive = p;
+  });
+
+  return {
+    playerColor,
+    fens,
+    evals,
+    plies: moves.length,
+    playerMoves: mine.length,
+    moves: plies,
+    accuracy: { player: gameAccuracy(mine.map((p) => p.accuracy)), opponent: gameAccuracy(theirs.map((p) => p.accuracy)) },
+    counts,
+    phases: phaseStats,
+    opening: { name: openingName, bookPly, bookMove: bookPly >= 0 ? Math.floor(bookPly / 2) + 1 : 0 },
+    decisive,
+    // Compatibilità col vecchio commento (spagnolo e francese, finché non
+    // hanno le frasi nuove).
+    items: mine.map((p) => ({ ...p, bestMove: p.explain ? p.explain.bestMove : null, missedMate: !!(p.explain && p.explain.problem && p.explain.problem.type === 'missedMate') })),
+  };
 }
 
 // --- Testi ---
@@ -197,8 +302,8 @@ function W() {
 }
 
 // Testo del messaggio "analisi in corso".
-export function progressText(plies) {
-  const n = estimateSeconds(plies);
+export function progressText(plies, quality = 'veloce') {
+  const n = estimateSeconds(plies, quality);
   return {
     it: `Analisi della partita in corso: ci vorranno circa ${n} secondi. Intanto puoi usare i comandi.`,
     en: `Analysing the game: it will take about ${n} seconds. You can keep using the commands.`,
@@ -215,7 +320,15 @@ function joinAnd(items) {
 // result: risultato di analyseGame; outcome: 'win' | 'loss' | 'draw';
 // narration: { style: 'compatto'|'espanso' } — le mosse si dicono nello stile
 // del giocatore, sempre con la casella di partenza (nel commento serve).
-export function buildAnalysisText(result, outcome, { style = 'espanso' } = {}) {
+// opts: { style: stile della narrazione, language: 'esteso'|'scacchistico',
+// parts: sezioni da includere (vedi analysis-text.js) }.
+export function buildAnalysisText(result, outcome, opts = {}) {
+  if (hasNewTexts() && result && result.moves) return sectionsToText(buildSections(result, outcome, opts), { withTitles: false });
+  return buildLegacyText(result, outcome, opts);
+}
+
+// Il commento di prima (13/11/2026), ancora usato in spagnolo e francese.
+function buildLegacyText(result, outcome, { style = 'espanso' } = {}) {
   const w = W();
   if (!result || result.playerMoves < 3) return `${w.head} ${w.tooShort}`;
 

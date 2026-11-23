@@ -1,6 +1,6 @@
 # Motto Chess: lista dei desideri
 
-Aggiornata il 21 novembre 2026, dopo la presentazione. Le richieste nuove arrivano da chi ha
+Aggiornata il 23 novembre 2026 (prima versione il 21, dopo la presentazione). Le richieste nuove arrivano da chi ha
 assistito; le altre erano già in programma. Quando un punto è fatto lo si segna qui con la data,
 e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
 
@@ -22,6 +22,25 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
 - Pagina del sito aggiornata (capitoli 5 e 8). Resta da rifare la foto della partita in corso
   (media 7576), che mostra ancora tre pulsanti invece di cinque.
 
+## Fatti e pubblicati il 23/11/2026 (provati in Chrome, da provare sull'iPhone con VoiceOver)
+
+- **Analisi di fine partita nuova** (punto 3): spiega a parole il perché di ogni errore (pezzo in
+  presa, pezzo lasciato senza difesa, minaccia non vista, forchetta, matto concesso o mancato,
+  presa mancata, materiale perso) e la correzione; riepilogo con precisione da 0 a 100 e momento
+  decisivo; apertura, mediogioco, finale; mosse migliori; tutte le mosse. Linguaggio esteso o
+  scacchistico, in quattro lingue. Spenta per chi apre l'app la prima volta; impostazioni
+  nell'ultima sezione di Impostazioni (lettura tutta di seguito o una frase alla volta, parti da
+  analizzare, veloce o accurata).
+- **Schermata Analisi**: player a frasi, salto alle sezioni, scacchiera che va al momento di cui
+  si parla con caselle colorate e forme diverse per gli ipovedenti, domande sulla scacchiera,
+  legenda dei colori a richiesta, testo completo, file .txt da salvare o condividere. Si apre a
+  fine partita e dal nuovo pulsante "Analisi della partita" nelle Partite salvate (anche per le
+  partite importate); le analisi restano salvate.
+- **Link al manuale** sul sito: nella schermata iniziale, nell'aiuto dei comandi e in
+  Impostazioni > Informazioni.
+- Progetto della **modalità arbitro** (punto 4) scritto e approvato:
+  `motto-chess-modalita-arbitro.md`. Da costruire quando Roberto ha tempo.
+
 ## Richieste nuove (presentazione del 21/11/2026)
 
 1. **Annullare la propria ultima mossa contro Stockfish.** Serve quando si sbaglia a scrivere o a
@@ -34,7 +53,8 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
    legge un testo molto divertente in cui Stockfish rifiuta la patta. Più testi diversi, scelti
    a caso, nelle quattro lingue. Lavoro piccolo.
 
-3. **Analisi di fine partita più completa, consultabile per parametri.** Oggi c'è un commento
+3. **Analisi di fine partita più completa, consultabile per parametri.** FATTA e pubblicata il
+   23/11/2026: vedi "Fatti e pubblicati il 23/11/2026" qui sotto. Oggi c'è un commento
    con i tre errori più pesanti. Parametri proposti, ognuno da chiedere con un comando a voce o
    da un menu:
    - **Precisione**: un voto da 0 a 100 per te e per Stockfish (come su Lichess).
@@ -46,6 +66,11 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
    - **Tempo** (solo nelle partite a tempo): dove hai pensato tanto e dove troppo poco.
    - **Apertura**: nome dell'apertura e fino a che punto l'hai giocata bene.
    L'analisi resta salvata con la partita e si può riascoltare dalle partite salvate.
+   - **In cantiere (23/11/2026, da rivalutare):** nella schermata Analisi, i pulsanti "Mostra la
+     mossa giocata" / "Mostra la mossa migliore", che fanno la mossa sulla scacchiera e poi
+     "Torna alla posizione". Roberto teme che confonda chi è ai primi livelli: non si fa nella
+     prima versione. Insieme a questo, l'idea di provare una mossa propria e farsi dire da
+     Stockfish se era buona.
 
 4. **Modalità arbitro.** Per le partite tra non vedenti in stanza WhatsApp, oggi gestite con
    programmi Windows come Orologik di Gabriele Battaglia. Nessuno gioca nell'app:

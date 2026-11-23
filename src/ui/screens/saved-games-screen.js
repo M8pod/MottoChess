@@ -1,6 +1,9 @@
 import { listSavedGames, deleteSavedGame, importPgnText } from '../../pgn/pgn.js';
 import { askConfirmation } from '../modal.js';
 import { t } from '../../i18n/i18n.js';
+import { Chess } from '../../vendor/chess.js';
+import { playerColorFromHeaders, pieceSetFromHeaders } from './replay-screen.js';
+import { playerOutcome } from './analysis-screen.js';
 
 function plural(n, one, many) {
   return `${n} ${n === 1 ? t(one) : t(many)}`;
@@ -147,6 +150,32 @@ export function renderSavedGamesScreen(container, ctx) {
       replayBtn.setAttribute('aria-label', `${t('Riproduci sulla scacchiera')}, ${game.label}`);
       replayBtn.addEventListener('click', () => navigate('replay', { gameId: game.id }));
 
+      // Analisi della partita (23/11/2026): se è già stata fatta si riapre
+      // subito, altrimenti si fa adesso (anche per le partite importate).
+      const analysisBtn = document.createElement('button');
+      analysisBtn.type = 'button';
+      analysisBtn.textContent = t('Analisi della partita');
+      analysisBtn.setAttribute('aria-label', `${t('Analisi della partita')}, ${game.label}`);
+      analysisBtn.addEventListener('click', () => {
+        try {
+          const c = new Chess();
+          c.loadPgn(game.pgn);
+          const headers = c.getHeaders();
+          const color = playerColorFromHeaders(headers) || 'w';
+          navigate('analysis', {
+            sans: c.history(),
+            startFen: headers.FEN && headers.FEN !== '?' ? headers.FEN : null,
+            playerColor: color,
+            outcome: playerOutcome(headers.Result, color),
+            pieceSet: pieceSetFromHeaders(headers),
+            label: game.label,
+            back: 'saved',
+          });
+        } catch {
+          narrator.announce(t('Questa partita non si può analizzare: le mosse non sono leggibili.'));
+        }
+      });
+
       const viewBtn = document.createElement('button');
       viewBtn.type = 'button';
       viewBtn.textContent = t('Visualizza PGN');
@@ -208,7 +237,7 @@ export function renderSavedGamesScreen(container, ctx) {
       });
       viewBtn.setAttribute('aria-label', `${t('Visualizza PGN')}, ${game.label}`);
 
-      btnRow.append(replayBtn, viewBtn, downloadBtn, deleteBtn);
+      btnRow.append(replayBtn, analysisBtn, viewBtn, downloadBtn, deleteBtn);
       item.appendChild(btnRow);
       ul.appendChild(item);
     });

@@ -30,6 +30,15 @@ export class Narrator {
     this._drain();
   }
 
+  // Svuota la coda e annuncia subito questo testo: serve al player
+  // dell'analisi, dove "Frase successiva" premuto tre volte di fila deve far
+  // sentire la terza frase, non tutte e tre una dopo l'altra.
+  announceNow(text) {
+    this._queue = [];
+    this.speakingUntil = 0;
+    this.announce(text);
+  }
+
   _drain() {
     if (this._busy || this._queue.length === 0) return;
     this._busy = true;

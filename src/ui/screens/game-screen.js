@@ -29,7 +29,9 @@ import { AmbientPlayer } from '../ambient-player.js';
 import { audioDiagnostics } from '../audio-context.js';
 import { saveGameProgress, loadGameProgress, clearGameProgress } from '../../session/game-progress.js';
 import { openingNameForFen, lastOpeningName, OPENING_MAX_PLY } from '../../themes/openings.js';
-import { analyseGame, buildAnalysisText, progressText } from '../../analysis/game-analysis.js';
+import { analyseGame, progressText } from '../../analysis/game-analysis.js';
+import { FULL_PARTS, buildSections } from '../../analysis/analysis-text.js';
+import { analysisKey, saveAnalysis } from '../../analysis/analysis-store.js';
 
 const FILES_ORDER = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
@@ -642,13 +644,13 @@ export function renderGameScreen(container, ctx, payload) {
     const section = document.createElement('section');
     section.className = 'post-game-analysis';
     const h = document.createElement('h3');
-    h.textContent = t('Commento alla partita');
+    h.textContent = t('Analisi della partita');
     const body = document.createElement('p');
-    body.textContent = progressText(moves.length);
+    body.textContent = progressText(moves.length, settings.analysisQuality);
     section.append(h, body);
     postGamePanel.insertBefore(section, postGamePanel.lastChild);
     // Il narratore mette in coda: si sente dopo l'esito, prima del commento.
-    narrator.announce(progressText(moves.length));
+    narrator.announce(progressText(moves.length, settings.analysisQuality));
 
     try {
       analysisEngine = new Engine();
@@ -658,18 +660,36 @@ export function renderGameScreen(container, ctx, payload) {
         playerColor: session.color,
         engine: analysisEngine,
         isCancelled: () => analysisCancelled || destroyed,
+        quality: settings.analysisQuality,
       });
       if (!result || analysisCancelled || destroyed) return;
-      const text = buildAnalysisText(result, outcomeForPlayer(outcome), { style: settings.narrationStyle });
-      // Nel riquadro il titolo c'è già: si scrive il commento senza la sua
-      // prima frase ("Commento alla partita."), che serve solo a voce.
-      body.textContent = text.replace(/^[^.]*\.\s*/, '');
-      const again = document.createElement('button');
-      again.type = 'button';
-      again.textContent = t('Riascolta il commento');
-      again.addEventListener('click', () => narrator.announce(text));
-      section.appendChild(again);
-      narrator.announce(text);
+      const analysisOpts = {
+        style: settings.narrationStyle,
+        language: settings.analysisLanguage,
+        parts: settings.analysisMode === 'scelgo' ? settings.analysisParts : FULL_PARTS,
+      };
+      const sans = moves.map((m) => m.san);
+      saveAnalysis(analysisKey({ startFen: null, sans, playerColor: session.color }), result.evals, settings.analysisQuality);
+      const sections = buildSections(result, outcomeForPlayer(outcome), analysisOpts);
+      const summary = sections.find((sec) => sec.id === 'summary') || sections[0];
+      // A fine partita si legge solo il riepilogo: tutto il resto si ascolta
+      // nella schermata Analisi, frase per frase, con la scacchiera.
+      body.textContent = summary.sentences.map((x) => x.text).join(' ');
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.textContent = t("Apri l'analisi completa");
+      openBtn.addEventListener('click', () =>
+        navigate('analysis', {
+          sans,
+          startFen: null,
+          playerColor: session.color,
+          outcome: outcomeForPlayer(outcome),
+          pieceSet: session.pieceSet,
+          back: 'home',
+        })
+      );
+      section.appendChild(openBtn);
+      narrator.announce(`${t('Analisi pronta.')} ${body.textContent} ${t("Per ascoltarla tutta, con la scacchiera, premi Apri l'analisi completa.")}`);
     } catch {
       body.textContent = t('Non è stato possibile analizzare la partita.');
     } finally {

@@ -5,6 +5,7 @@
 // aria-describedby: all'apertura gli screen reader (VoiceOver, TalkBack,
 // NVDA, JAWS) leggono subito domanda e spiegazione, non solo il pulsante che
 // riceve il focus.
+import { createManualLink } from './manual-link.js';
 import { t } from '../i18n/i18n.js';
 
 let dialogCounter = 0;
@@ -143,6 +144,9 @@ export async function showHelpDialog() {
     list.appendChild(li);
   });
   body.appendChild(list);
+  const manual = document.createElement('p');
+  manual.append(`${t('Spiegazioni complete di tutti i comandi e delle funzioni:')} `, createManualLink());
+  body.appendChild(manual);
 
   return openDialog({
     titleText: t('Comandi disponibili'),

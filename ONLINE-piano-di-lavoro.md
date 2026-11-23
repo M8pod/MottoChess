@@ -32,21 +32,38 @@ L'esempio è lichess (un link per guardare la partita), ma accessibile davvero.
    - **Annullamento con consenso**: si può chiedere di annullare l'ultima mossa, vale solo se
      l'avversario accetta. Chi prepara la partita decide se è permesso (per un torneo: spento).
 
-## Il link: proposta da confermare con Roberto
+## I link: deciso il 21 novembre 2026, due link separati
 
-Dubbio di Roberto: con un link "per l'avversario" il primo che lo apre prende il posto, e se
-non ci si mette d'accordo può finire male. Ha ragione. Nuova proposta: **un solo link per tutti**,
-con i posti legati ai nickname.
+Roberto preferisce **due link** (scartata la proposta del link unico con i posti legati ai nickname):
 
-- Quando prepari la partita scrivi **il tuo colore e il nickname dell'avversario** (es. "luca").
-- Il tuo posto è legato al tuo nickname, cioè al tuo telefono, fin da subito.
-- Chi apre il link con il nickname "luca" si siede automaticamente nell'altro colore.
-  Chiunque altro entra come spettatore. Nessuno può rubare il posto.
-- Se non conosci ancora il nickname dell'avversario lasci il campo vuoto: quando qualcuno
-  chiede di giocare, la voce te lo dice ("Luca chiede di giocare con il nero: accetti?") e
-  decidi tu.
-- Il link si gira nel gruppo WhatsApp una volta sola: va bene sia per l'avversario sia per il
-  pubblico.
+- **Link sfida**: per l'avversario, da mandare in privato (messaggio WhatsApp diretto). Il primo
+  telefono che lo apre si siede nell'altro colore e quel posto resta legato a lui: dopo nessun
+  altro può prenderlo. La voce avvisa chi ha creato la sfida ("Luca si è seduto con il nero").
+  Se si è seduta la persona sbagliata, chi ha creato la sfida può annullare il link e crearne uno
+  nuovo. Facoltativo: scrivere il nickname dell'avversario, così il link funziona solo per lui.
+- **Link spettatori**: solo per guardare e ascoltare, si gira nel gruppo. Chi lo apre non può
+  muovere mai, neanche se è l'avversario.
+- Il codice da dettare esiste per entrambi (due codici diversi).
+
+## PGN per email (deciso il 21 novembre 2026)
+
+- Quando si crea la sfida si possono scrivere uno o più indirizzi email (facoltativo). A fine
+  partita il server manda **un'email sola** con il risultato, l'elenco delle mosse leggibile e il
+  PGN completo in allegato. Niente email a ogni mossa.
+- Si può fare anche dopo: dall'archivio, "Invia partita per email". Dal telefono si usa la
+  condivisione di iPhone/Android (Mail, WhatsApp...), quindi senza server.
+- Gli indirizzi restano sul server solo fino all'invio, poi vengono cancellati.
+- Servizio di invio gratuito: Resend (3.000 email al mese, 100 al giorno) o Brevo (300 al
+  giorno), mittente con il dominio mottopodcast.org.
+- Verificato il 21/11/2026: il dominio mottopodcast.org è registrato su WordPress.com (attivo,
+  rinnovo automatico, scade 7/3/2027) e usa i record di posta di WordPress.com. Esiste già
+  l'inoltro gratuito **info@mottopodcast.org → Gmail personale di Roberto** (verificato,
+  1 inoltro su 25 possibili). Quindi:
+  - mittente delle email: per esempio `partite@mottopodcast.org`, con risposte che arrivano a
+    info@mottopodcast.org;
+  - i record DNS per Resend (o Brevo) si possono aggiungere da Claude con il collegamento
+    WordPress.com, con l'ok di Roberto. Resend usa un sottodominio (send.mottopodcast.org),
+    quindi non tocca l'inoltro esistente.
 
 ## Come si svolge una partita
 

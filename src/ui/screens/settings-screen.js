@@ -6,6 +6,7 @@ import {
 } from '../../session/settings.js';
 import { chosenSquareColors } from '../board-colors.js';
 import { t, LANGUAGES } from '../../i18n/i18n.js';
+import { createManualLink } from '../manual-link.js';
 import { AmbientPlayer } from '../ambient-player.js';
 import { contrastRatio, pieceFillFromSquareColor } from '../color-utils.js';
 import { PIECE_SET_CHOICES } from '../../themes/pieces.js';
@@ -13,6 +14,114 @@ import { setLastConfigPieceSet } from '../../session/options.js';
 
 function percentText(value) {
   return t('{n} per cento', { n: Math.round(Number(value) * 100) });
+}
+
+// Gruppo di pulsanti di scelta (radio) dentro un <fieldset> con la sua
+// legenda: lo screen reader dice il nome del gruppo entrando.
+function radioGroup(name, legendText, choices, current, onChange, hintText = null) {
+  const fs = document.createElement('fieldset');
+  fs.className = 'field nested-fieldset';
+  const legend = document.createElement('legend');
+  legend.textContent = t(legendText);
+  fs.appendChild(legend);
+  let hint = null;
+  if (hintText) {
+    hint = document.createElement('p');
+    hint.id = `hint-${name}`;
+    hint.className = 'field-hint';
+    hint.textContent = t(hintText);
+  }
+  choices.forEach(([value, text]) => {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.value = value;
+    radio.checked = current === value;
+    if (hint) radio.setAttribute('aria-describedby', hint.id);
+    radio.addEventListener('change', () => onChange(value));
+    label.append(radio, ` ${t(text)}`);
+    fs.appendChild(label);
+  });
+  if (hint) fs.appendChild(hint);
+  return fs;
+}
+
+// Sezione "Analisi di fine partita": un interruttore e, solo se è acceso,
+// le scelte (quanto analizzare, linguaggio, chi legge, lettura, accuratezza).
+function renderAnalysisSettings(settings, persist) {
+  const fs = document.createElement('fieldset');
+  fs.innerHTML = `<legend>${t('Analisi di fine partita')}</legend>`;
+
+  const onLabel = document.createElement('label');
+  const onCb = document.createElement('input');
+  onCb.type = 'checkbox';
+  onCb.checked = !!settings.postGameAnalysis;
+  const onHint = document.createElement('p');
+  onHint.id = 'hint-postGameAnalysis';
+  onHint.className = 'field-hint';
+  onHint.textContent = t("A partita finita il computer analizza la partita e spiega a parole com'è andata: gli errori, perché erano errori e cosa si poteva fare, le mosse migliori, le fasi della partita.");
+  onCb.setAttribute('aria-describedby', onHint.id);
+  onLabel.append(onCb, ` ${t('Analizza le mie partite a fine partita')}`);
+  fs.append(onLabel, onHint);
+
+  const details = document.createElement('div');
+  details.hidden = !settings.postGameAnalysis;
+  fs.appendChild(details);
+  onCb.addEventListener('change', () => {
+    settings.postGameAnalysis = onCb.checked;
+    details.hidden = !onCb.checked;
+    persist();
+  });
+
+  // Le frasi le legge lo screen reader: chi non vede lo usa per forza
+  // (decisione di Roberto, 23/11/2026). Niente voce propria dell'app.
+  details.appendChild(radioGroup('analysisPlayback', 'Lettura', [
+    ['tutto', 'Tutta di seguito'],
+    ['frase', 'Una frase alla volta (si ferma e aspetta Frase successiva)'],
+  ], settings.analysisPlayback, (v) => { settings.analysisPlayback = v; persist(); },
+  "Nella schermata Analisi le frasi le legge lo screen reader; la scacchiera va da sola al momento di cui si parla."));
+
+  details.appendChild(radioGroup('analysisLanguage', 'Linguaggio', [
+    ['esteso', "Esteso: frasi normali, per esempio: alla mossa 13 hai portato il cavallo in Firenze 3, ed è stato un errore perché..."],
+    ['scacchistico', 'Scacchistico: conciso, con la notazione e le parentesi, per esempio: 13. N f3, errore (meglio B d3)'],
+  ], settings.analysisLanguage, (v) => { settings.analysisLanguage = v; persist(); }));
+
+  const partsBox = document.createElement('fieldset');
+  partsBox.className = 'field nested-fieldset';
+  partsBox.innerHTML = `<legend>${t('Parti da analizzare')}</legend>`;
+  partsBox.hidden = settings.analysisMode !== 'scelgo';
+  details.appendChild(radioGroup('analysisMode', 'Quanto analizzare', [
+    ['completa', 'Analisi completa (tutto tranne la lista di tutte le mosse)'],
+    ['scelgo', 'Scelgo io le parti'],
+  ], settings.analysisMode, (v) => { settings.analysisMode = v; partsBox.hidden = v !== 'scelgo'; persist(); }));
+  [
+    ['summary', 'Riepilogo: precisione da 0 a 100 e momento decisivo'],
+    ['opening', "Apertura: il nome e fino a dove l'hai giocata bene"],
+    ['middlegame', 'Mediogioco'],
+    ['endgame', 'Finale'],
+    ['best', 'Le mie mosse migliori'],
+    ['worst', 'I miei errori, con la correzione'],
+    ['allMoves', 'Tutte le mie mosse, una per una (molto lunga)'],
+  ].forEach(([key, text]) => {
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!settings.analysisParts[key];
+    cb.addEventListener('change', () => {
+      settings.analysisParts = { ...settings.analysisParts, [key]: cb.checked };
+      persist();
+    });
+    label.append(cb, ` ${t(text)}`);
+    partsBox.appendChild(label);
+  });
+  details.appendChild(partsBox);
+
+  details.appendChild(radioGroup('analysisQuality', 'Accuratezza', [
+    ['veloce', 'Veloce (circa un minuto per una partita lunga)'],
+    ['accurata', 'Accurata (fino a due o tre minuti, giudizi più sicuri)'],
+  ], settings.analysisQuality, (v) => { settings.analysisQuality = v; persist(); }));
+  return fs;
 }
 
 function fieldRow(labelText, inputEl) {
@@ -138,7 +247,6 @@ export function renderSettingsScreen(container, ctx, payload) {
   [
     ['announceFromSquare', 'Pronuncia sempre la casella di partenza', 'Per esempio: cavallo da Genova 1 a Firenze 3, oppure N g1 f3.'],
     ['announceOpenings', 'Pronuncia il nome delle aperture', 'Nelle prime mosse la voce dice, per esempio: Apertura: Partita italiana. Il comando apertura lo ripete.'],
-    ['postGameAnalysis', 'Commento e analisi a fine partita', 'A partita finita il computer analizza le tue mosse e commenta gli errori principali o le mosse migliori. Ci vogliono da qualche secondo a circa un minuto.'],
   ].forEach(([key, text, hintText]) => {
     const label = document.createElement('label');
     const cb = document.createElement('input');
@@ -443,13 +551,18 @@ export function renderSettingsScreen(container, ctx, payload) {
   infoFs.className = 'info-section';
   infoFs.innerHTML = `
     <legend>${t('Informazioni')}</legend>
+    <p class="manual-row"></p>
     <p>${t('Roberto Lachin, judoka non vedente, conduttore (con Elena Travaini) di Motto Podcast.')}</p>
     <p><a href="mailto:mottopod@gmail.com">mottopod@gmail.com</a></p>
     <p><a href="https://mottopodcast.org" target="_blank" rel="noopener">mottopodcast.org</a></p>
     <p><a href="https://www.paypal.me/MottoPodcast" target="_blank" rel="noopener">${t('Sostieni il progetto (PayPal)')}</a></p>
     <p>${t('Grazie a Lichess per gli asset grafici dei pezzi (licenza GPL).')}</p>
   `;
+  infoFs.querySelector('.manual-row').appendChild(createManualLink());
   container.appendChild(infoFs);
+
+  // --- Analisi di fine partita (ultima voce del menu, 23/11/2026) ---
+  container.appendChild(renderAnalysisSettings(settings, persist));
 
   return {
     destroy() {

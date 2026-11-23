@@ -9,6 +9,7 @@ import { renderSettingsScreen } from './ui/screens/settings-screen.js';
 import { renderSavedGamesScreen } from './ui/screens/saved-games-screen.js';
 import { renderGameScreen } from './ui/screens/game-screen.js';
 import { renderReplayScreen } from './ui/screens/replay-screen.js';
+import { renderAnalysisScreen } from './ui/screens/analysis-screen.js';
 
 const appMain = document.getElementById('app-main');
 const narrator = new Narrator(document.getElementById('narrator-live'));
@@ -39,6 +40,7 @@ const SCREEN_TITLES = {
   saved: 'Partite salvate',
   game: 'Partita',
   replay: 'Riproduzione partita',
+  analysis: 'Analisi della partita',
 };
 
 function screenTitle(name) {
@@ -95,6 +97,9 @@ function navigate(screenName, payload) {
       break;
     case 'replay':
       rendered = renderReplayScreen(appMain, ctx, payload);
+      break;
+    case 'analysis':
+      rendered = renderAnalysisScreen(appMain, ctx, payload);
       break;
     case 'home':
     default:

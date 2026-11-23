@@ -120,6 +120,9 @@ export class BoardView {
       legalTargets,
       pieceSet = 'classico',
       factions = null,
+      // Analisi (23/11/2026): caselle illuminate per gli ipovedenti.
+      // { square: ['wrong'|'exploit'|'danger'|'best', ...] }
+      highlights = null,
     } = state;
 
     if (this.orientation !== orientation) this._buildGrid(orientation);
@@ -159,6 +162,8 @@ export class BoardView {
       }
       btn.classList.toggle('selected', selected);
       btn.classList.toggle('legal-target', Boolean(legalTargets && legalTargets.has(square)));
+      const marks = (highlights && highlights[square]) || [];
+      ['wrong', 'exploit', 'danger', 'best'].forEach((k) => btn.classList.toggle(`hl-${k}`, marks.includes(k)));
 
       // L'SVG viene rigenerato solo se il pezzo sulla casella (o il suo
       // colore) è effettivamente cambiato.

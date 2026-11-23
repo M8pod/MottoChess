@@ -3,6 +3,7 @@ import { loadGameProgress } from '../../session/game-progress.js';
 import { resolveFaction } from '../../themes/factions.js';
 import { pieceSetLabel } from '../../themes/pieces.js';
 import { openDialog } from '../modal.js';
+import { createManualLink } from '../manual-link.js';
 import { t, LANGUAGES } from '../../i18n/i18n.js';
 
 function resolveColor(choice) {
@@ -133,7 +134,7 @@ export function renderHomeScreen(container, ctx, payload) {
   settingsBtn.textContent = t('Impostazioni');
   settingsBtn.addEventListener('click', () => navigate('settings'));
 
-  container.append(playNowBtn, optionsBtn, savedBtn, settingsBtn);
+  container.append(playNowBtn, optionsBtn, savedBtn, settingsBtn, createManualLink({ className: 'big-button manual-link' }));
 
   // Firma in calce (richiesta di Roberto, 11/11/2026): chi ha fatto il gioco,
   // dove trovarlo, come scrivergli e come sostenerlo. Le stesse informazioni

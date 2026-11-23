@@ -66,6 +66,12 @@ button {
   font-size: 1.1rem;
 }
 
+.big-button.manual-link {
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
+
 .big-button:hover, .big-button:focus-visible {
   background: var(--brand-green);
 }
@@ -146,6 +152,71 @@ button {
   height: 30%;
   border-radius: 50%;
   background: rgba(212, 169, 78, 0.85);
+}
+
+/* Analisi di fine partita (23/11/2026): caselle illuminate per gli
+   ipovedenti. Ogni tipo ha un colore (scelto in JS per contrastare con le
+   caselle del tema, variabili --hl-*) e anche una FORMA diversa, per chi
+   confonde i colori: bordo pieno = la mossa sbagliata, bordo tratteggiato
+   = chi può approfittarne, righe oblique = il pezzo in pericolo, angoli =
+   la mossa migliore. */
+.board-container {
+  --hl-wrong: #e00000;
+  --hl-exploit: #ff8c00;
+  --hl-danger: #ffd600;
+  --hl-best: #00c853;
+}
+.square.hl-wrong::before,
+.square.hl-exploit::before,
+.square.hl-danger::after,
+.square.hl-best::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.square.hl-wrong::before {
+  box-shadow: inset 0 0 0 6px var(--hl-wrong);
+  background: color-mix(in srgb, var(--hl-wrong) 22%, transparent);
+}
+.square.hl-exploit::before {
+  border: 5px dashed var(--hl-exploit);
+}
+.square.hl-danger::after {
+  background: repeating-linear-gradient(45deg, var(--hl-danger) 0 5px, transparent 5px 12px);
+  opacity: 0.7;
+}
+.square.hl-best::after {
+  background:
+    linear-gradient(var(--hl-best), var(--hl-best)) top left / 40% 6px no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) top left / 6px 40% no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) top right / 40% 6px no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) top right / 6px 40% no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) bottom left / 40% 6px no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) bottom left / 6px 40% no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) bottom right / 40% 6px no-repeat,
+    linear-gradient(var(--hl-best), var(--hl-best)) bottom right / 6px 40% no-repeat;
+}
+.analysis-current {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  min-height: 4.5em;
+}
+.analysis-status {
+  font-weight: bold;
+}
+.analysis-legend li {
+  margin-bottom: 0.4em;
+}
+.legend-swatch {
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: middle;
+  margin-right: 0.4em;
+  position: relative;
+  background: #888;
 }
 
 .piece-svg {
