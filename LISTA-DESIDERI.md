@@ -50,6 +50,18 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
   computer il file si scarica. Nome pulito ("Partita del 08-12-2026 10.02.33 Hai vinto...").
   I pulsanti ci sono nelle Partite salvate e a fine partita. Da provare sull'iPhone.
 
+- **Modalità arbitro, passi 1 e 2** (in prova, NASCOSTA in Impostazioni come ultima voce):
+  preparazione con nomi ricordati, cadenza, regola delle mosse illegali, avvisi del tempo per
+  giocatore (50, 20, 5 per cento, un minuto), lettura compatta o estesa, città o lettere,
+  avviso sugli auricolari; partita con "Scegli la mossa" (mosse probabili, pezzi in ordine
+  fisso, caselle dalla più probabile con Stockfish e aperture), scacchiera al tocco, campo di
+  testo (anche "g1 f3" con lo spazio), orologi a tempo vero, pausa, tempo rimasto, annulla
+  l'ultima azione, mosse illegali (FIDE o regola dell'arbitro), offerte di patta, patte FIDE
+  (50 mosse e tripla solo su reclamo, 75 e quintupla automatiche), bandierina, salvataggio e
+  ripresa in pausa, schermo acceso, tempi letti al ritorno nell'app. A fine partita PGN con
+  %clk nelle Partite salvate e Condividi .pgn/.txt. Mancano: correzione del tempo (pulsante),
+  correzione delle mosse, report leggibile e invio per email, traduzioni, capitolo del manuale.
+
 ## Richieste nuove (presentazione del 21/11/2026)
 
 1. **Annullare la propria ultima mossa contro Stockfish.** Serve quando si sbaglia a scrivere o a

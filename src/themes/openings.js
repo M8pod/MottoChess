@@ -162,3 +162,33 @@ export function _checkLines() {
   if (!byPosition) buildIndex();
   return { lines: LINES.length, positions: byPosition.size };
 }
+
+// Modalità arbitro (8/12/2026): mosse "da libro" per la posizione data, cioè
+// le mosse che proseguono una delle aperture conosciute, dalla più comune
+// (più righe la usano) alla meno comune. Servono a mettere in cima alla lista
+// "Scegli la mossa" le mosse più probabili in apertura.
+let bookIndex = null;
+function buildBookIndex() {
+  bookIndex = new Map();
+  LINES.forEach((line) => {
+    const chess = new Chess();
+    try {
+      line[0].split(' ').forEach((san) => {
+        const key = positionKey(chess.fen());
+        const m = chess.move(san);
+        const counts = bookIndex.get(key) || new Map();
+        counts.set(m.san, (counts.get(m.san) || 0) + 1);
+        bookIndex.set(key, counts);
+      });
+    } catch {
+      // riga scritta male: si ignora
+    }
+  });
+}
+
+export function bookMovesForFen(fen) {
+  if (!bookIndex) buildBookIndex();
+  const counts = bookIndex.get(positionKey(fen));
+  if (!counts) return [];
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([san]) => san);
+}

@@ -5,6 +5,7 @@ import {
   DEFAULT_INTENSITY,
 } from '../../session/settings.js';
 import { chosenSquareColors } from '../board-colors.js';
+import { loadArbiterGame } from '../../arbiter/arbiter-store.js';
 import { t, LANGUAGES } from '../../i18n/i18n.js';
 import { createManualLink } from '../manual-link.js';
 import { AmbientPlayer } from '../ambient-player.js';
@@ -561,8 +562,32 @@ export function renderSettingsScreen(container, ctx, payload) {
   infoFs.querySelector('.manual-row').appendChild(createManualLink());
   container.appendChild(infoFs);
 
-  // --- Analisi di fine partita (ultima voce del menu, 23/11/2026) ---
+  // --- Analisi di fine partita (23/11/2026) ---
   container.appendChild(renderAnalysisSettings(settings, persist));
+
+  // --- Modalità arbitro: per ora nascosta qui, come ultima voce, finché
+  // Roberto non l'ha provata con altri arbitri (8/12/2026). ---
+  const arbiterFs = document.createElement('fieldset');
+  arbiterFs.innerHTML = `<legend>${t('Modalità arbitro (in prova)')}</legend>`;
+  const arbiterIntro = document.createElement('p');
+  arbiterIntro.textContent = t('Per arbitrare una partita fra due giocatori, per esempio in una chiamata WhatsApp: tu inserisci le mosse, l\'app tiene gli orologi e controlla le regole.');
+  arbiterFs.appendChild(arbiterIntro);
+  const pendingArbiter = loadArbiterGame();
+  if (pendingArbiter && pendingArbiter.state && pendingArbiter.state.started && !pendingArbiter.state.result) {
+    const resumeBtn = document.createElement('button');
+    resumeBtn.type = 'button';
+    resumeBtn.textContent = t('Riprendi la partita arbitrata: {white} contro {black}', {
+      white: pendingArbiter.config.white, black: pendingArbiter.config.black,
+    });
+    resumeBtn.addEventListener('click', () => ctx.navigate('arbiter'));
+    arbiterFs.appendChild(resumeBtn);
+  }
+  const arbiterBtn = document.createElement('button');
+  arbiterBtn.type = 'button';
+  arbiterBtn.textContent = t('Arbitra una partita');
+  arbiterBtn.addEventListener('click', () => ctx.navigate('arbiterSetup'));
+  arbiterFs.appendChild(arbiterBtn);
+  container.appendChild(arbiterFs);
 
   return {
     destroy() {

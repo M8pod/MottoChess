@@ -10,6 +10,8 @@ import { renderSavedGamesScreen } from './ui/screens/saved-games-screen.js';
 import { renderGameScreen } from './ui/screens/game-screen.js';
 import { renderReplayScreen } from './ui/screens/replay-screen.js';
 import { renderAnalysisScreen } from './ui/screens/analysis-screen.js';
+import { renderArbiterSetupScreen } from './ui/screens/arbiter-setup-screen.js';
+import { renderArbiterScreen } from './ui/screens/arbiter-screen.js';
 
 const appMain = document.getElementById('app-main');
 const narrator = new Narrator(document.getElementById('narrator-live'));
@@ -41,6 +43,8 @@ const SCREEN_TITLES = {
   game: 'Partita',
   replay: 'Riproduzione partita',
   analysis: 'Analisi della partita',
+  arbiterSetup: 'Arbitra una partita',
+  arbiter: 'Partita arbitrata',
 };
 
 function screenTitle(name) {
@@ -57,6 +61,8 @@ function screenTitle(name) {
 // La schermata di gioco gestisce il proprio focus (campo comandi).
 function focusScreenHeading(screenName) {
   if (screenName === 'game') return;
+  // La partita arbitrata mette da sola il cursore sulla prima mossa.
+  if (screenName === 'arbiter' && appMain.contains(document.activeElement) && document.activeElement !== document.body) return;
   const heading = appMain.querySelector('h1, h2');
   if (!heading) return;
   heading.setAttribute('tabindex', '-1');
@@ -100,6 +106,12 @@ function navigate(screenName, payload) {
       break;
     case 'analysis':
       rendered = renderAnalysisScreen(appMain, ctx, payload);
+      break;
+    case 'arbiterSetup':
+      rendered = renderArbiterSetupScreen(appMain, ctx);
+      break;
+    case 'arbiter':
+      rendered = renderArbiterScreen(appMain, ctx, payload);
       break;
     case 'home':
     default:

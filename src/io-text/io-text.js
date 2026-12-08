@@ -585,8 +585,11 @@ export function parseCommandText(rawText) {
 export function parseMoveText(rawText, legalMoves) {
   // La punteggiatura (tipica della dettatura: "Empoli, 4.") non porta
   // informazione: si toglie, salvo trattino e uguale che servono a O-O e e8=D.
-  const text = (rawText || '').replace(/[,.;:!?]+/g, ' ').trim();
+  let text = (rawText || '').replace(/[,.;:!?]+/g, ' ').trim();
   if (!text) return { ok: false, reason: 'invalid' };
+  // "g1 f3" con lo spazio (scritto a mano o dettato): come "g1f3"
+  // (richiesta per la modalità arbitro, 8/12/2026).
+  text = text.replace(/^([a-h][1-8])\s+([a-h][1-8])(?:\s*=?\s*([qrbnQRBN]))?$/i, (m, a, b, p) => `${a}${b}${p || ''}`.toLowerCase());
 
   let intent = tryParseCompact(text);
   if (!intent) {
