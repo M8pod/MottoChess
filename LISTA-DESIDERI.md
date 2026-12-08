@@ -41,6 +41,15 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
 - Progetto della **modalità arbitro** (punto 4) scritto e approvato:
   `motto-chess-modalita-arbitro.md`. Da costruire quando Roberto ha tempo.
 
+## Fatto e pubblicato l'8/12/2026
+
+- **Esportazione della partita** (segnalazione dei giocatori: il file scaricato dall'iPhone non si
+  apriva). Al posto di "Scarica .pgn" ci sono due pulsanti, "Condividi .pgn" (formato classico per
+  i programmi di scacchi) e "Condividi .txt" (versione leggibile ovunque: intestazioni, una mossa
+  per riga, PGN in fondo). Sui telefoni si apre la condivisione (WhatsApp, Mail, File), sul
+  computer il file si scarica. Nome pulito ("Partita del 08-12-2026 10.02.33 Hai vinto...").
+  I pulsanti ci sono nelle Partite salvate e a fine partita. Da provare sull'iPhone.
+
 ## Richieste nuove (presentazione del 21/11/2026)
 
 1. **Annullare la propria ultima mossa contro Stockfish.** Serve quando si sbaglia a scrivere o a

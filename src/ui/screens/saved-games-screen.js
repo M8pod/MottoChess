@@ -1,5 +1,6 @@
 import { listSavedGames, deleteSavedGame, importPgnText } from '../../pgn/pgn.js';
 import { askConfirmation } from '../modal.js';
+import { shareButtons } from '../share-game.js';
 import { t } from '../../i18n/i18n.js';
 import { Chess } from '../../vendor/chess.js';
 import { playerColorFromHeaders, pieceSetFromHeaders } from './replay-screen.js';
@@ -30,7 +31,7 @@ export function renderSavedGamesScreen(container, ctx) {
   const privacy = document.createElement('p');
   privacy.className = 'privacy-note';
   privacy.textContent = t(
-    'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Scarica .pgn».'
+    'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Condividi .pgn».'
   );
   container.appendChild(privacy);
 
@@ -181,21 +182,7 @@ export function renderSavedGamesScreen(container, ctx) {
       viewBtn.textContent = t('Visualizza PGN');
       viewBtn.setAttribute('aria-expanded', 'false');
 
-      const downloadBtn = document.createElement('button');
-      downloadBtn.type = 'button';
-      downloadBtn.textContent = t('Scarica .pgn');
-      downloadBtn.setAttribute('aria-label', `${t('Scarica .pgn')}, ${game.label}`);
-      downloadBtn.addEventListener('click', () => {
-        const blob = new Blob([game.pgn], { type: 'application/x-chess-pgn' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${game.label.replace(/[^\w-]+/g, '_')}.pgn`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      });
+      const [sharePgnBtn, shareTxtBtn] = shareButtons({ pgn: game.pgn, label: game.label, narrator });
 
       const deleteBtn = document.createElement('button');
       deleteBtn.type = 'button';
@@ -237,7 +224,7 @@ export function renderSavedGamesScreen(container, ctx) {
       });
       viewBtn.setAttribute('aria-label', `${t('Visualizza PGN')}, ${game.label}`);
 
-      btnRow.append(replayBtn, analysisBtn, viewBtn, downloadBtn, deleteBtn);
+      btnRow.append(replayBtn, analysisBtn, viewBtn, sharePgnBtn, shareTxtBtn, deleteBtn);
       item.appendChild(btnRow);
       ul.appendChild(item);
     });

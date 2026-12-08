@@ -539,3 +539,12 @@ fieldset > button {
   width: 100%;
   max-width: 22rem;
 }
+
+/* Pulsanti Condividi .pgn / .txt a fine partita */
+.post-game-share {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}

@@ -286,8 +286,8 @@ export default {
     'the "Suspend and back to menu" button saves the game: you resume it from the home screen',
 
   // --- Partite salvate ---
-  'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Scarica .pgn».':
-    'Saved and imported games stay on this device only: they are not sent anywhere and no other player can see them. If you clear the site data in your browser, the archive is lost: to keep a game, use "Download .pgn".',
+  'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Condividi .pgn».':
+    'Saved and imported games stay on this device only: they are not sent anywhere and no other player can see them. If you clear the site data in your browser, the archive is lost: to keep a game, use "Share .pgn".',
   'Importa partite PGN': 'Import PGN games',
   'Scegli un file .pgn': 'Choose a .pgn file',
   'Oppure incolla qui il testo PGN': 'Or paste the PGN text here',
@@ -300,6 +300,9 @@ export default {
   'Nessuna partita salvata finora.': 'No saved games yet.',
   'Riproduci sulla scacchiera': 'Replay on the board',
   'Visualizza PGN': 'Show PGN',
+  'Condividi .pgn': 'Share .pgn',
+  'Condividi .txt': 'Share .txt',
+  'File salvato: {name}.': 'File saved: {name}.',
   'Scarica .pgn': 'Download .pgn',
   'Eliminare questa partita?': 'Delete this game?',
   "L'operazione non si può annullare.": 'This cannot be undone.',

@@ -287,8 +287,8 @@ export default {
     "le bouton « Suspendre et revenir au menu » sauvegarde la partie : vous la reprenez depuis l'écran d'accueil",
 
   // --- Partite salvate ---
-  'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Scarica .pgn».':
-    'Les parties sauvegardées et importées restent uniquement sur cet appareil : elles ne sont envoyées nulle part et aucun autre joueur ne peut les voir. Si vous effacez les données du site dans le navigateur, les archives sont perdues : pour garder une partie, utilisez « Télécharger .pgn ».',
+  'Le partite salvate e quelle importate restano solo su questo dispositivo: non vengono inviate da nessuna parte e nessun altro giocatore può vederle. Se cancelli i dati del sito dal browser, l’archivio si perde: per conservare una partita usa «Condividi .pgn».':
+    'Les parties sauvegardées et importées restent uniquement sur cet appareil : elles ne sont envoyées nulle part et aucun autre joueur ne peut les voir. Si vous effacez les données du site dans le navigateur, les archives sont perdues : pour garder une partie, utilisez « Partager .pgn ».',
   'Importa partite PGN': 'Importer des parties PGN',
   'Scegli un file .pgn': 'Choisir un fichier .pgn',
   'Oppure incolla qui il testo PGN': 'Ou collez ici le texte PGN',
@@ -301,6 +301,9 @@ export default {
   'Nessuna partita salvata finora.': 'Aucune partie sauvegardée pour le moment.',
   'Riproduci sulla scacchiera': "Rejouer sur l'échiquier",
   'Visualizza PGN': 'Afficher le PGN',
+  'Condividi .pgn': 'Partager .pgn',
+  'Condividi .txt': 'Partager .txt',
+  'File salvato: {name}.': 'Fichier enregistré : {name}.',
   'Scarica .pgn': 'Télécharger .pgn',
   'Eliminare questa partita?': 'Supprimer cette partie ?',
   "L'operazione non si può annullare.": 'Cette action est irréversible.',

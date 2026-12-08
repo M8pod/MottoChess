@@ -25,6 +25,7 @@ import { ChessClock } from '../clock.js';
 import { askPromotionChoice, askResignConfirmation, showHelpDialog, openDialog } from '../modal.js';
 import { drawRefusalText } from '../../themes/draw-refusals.js';
 import { applyPgnMetadata, outcomeTexts, saveGame } from '../../pgn/pgn.js';
+import { shareButtons } from '../share-game.js';
 import { AmbientPlayer } from '../ambient-player.js';
 import { audioDiagnostics } from '../audio-context.js';
 import { saveGameProgress, loadGameProgress, clearGameProgress } from '../../session/game-progress.js';
@@ -75,10 +76,9 @@ function archiveGame(gameCore, session, settings, outcome, labelSuffix) {
   // Il titolo è ciò che VoiceOver legge nell'elenco: esito a parole e set,
   // non il "1-0" del PGN.
   const esito = labelSuffix || outcomeTexts(outcome, session.color).esito;
-  saveGame({
-    pgn: pgnText,
-    label: t('Partita del {date}: {outcome}, set {set}', { date: dateLabel, outcome: esito, set: pieceSetLabel(session.pieceSet) }),
-  });
+  const label = t('Partita del {date}: {outcome}, set {set}', { date: dateLabel, outcome: esito, set: pieceSetLabel(session.pieceSet) });
+  saveGame({ pgn: pgnText, label });
+  return { pgn: pgnText, label };
 }
 
 // Una partita sospesa che viene sostituita da una nuova non va persa: finisce
@@ -547,7 +547,7 @@ export function renderGameScreen(container, ctx, payload) {
   window.addEventListener('pagehide', persistProgress);
 
   function autoSaveGame(outcome) {
-    archiveGame(gameCore, session, settings, outcome);
+    return archiveGame(gameCore, session, settings, outcome);
   }
 
   function endGame(outcome) {
@@ -587,7 +587,7 @@ export function renderGameScreen(container, ctx, payload) {
     audioSequence = waitUntilQuiet().then(() =>
       soundsThenVoice([() => sound.playGame(outcomeSound, soundCtxFor(session.color), 6000)], [text])
     );
-    autoSaveGame(outcome);
+    const archived = autoSaveGame(outcome);
 
     postGamePanel.hidden = false;
     postGamePanel.innerHTML = '';
@@ -602,7 +602,11 @@ export function renderGameScreen(container, ctx, payload) {
       stopAnalysis();
       navigate('home');
     });
-    postGamePanel.append(resultText, menuBtn);
+    // Condivisione della partita appena finita (WhatsApp, Mail, File).
+    const shareRow = document.createElement('div');
+    shareRow.className = 'post-game-share';
+    shareRow.append(...shareButtons({ pgn: archived.pgn, label: archived.label, narrator }));
+    postGamePanel.append(resultText, shareRow, menuBtn);
 
     if (settings.postGameAnalysis) runPostGameAnalysis(outcome);
   }
