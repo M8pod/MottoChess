@@ -1,7 +1,39 @@
 # Motto Chess: modalità arbitro
 
 Documento di progetto, 23 novembre 2026. Decisioni prese con Roberto in quattro giri di domande.
-Punto 4 della lista dei desideri.
+Punto 4 della lista dei desideri. Aggiornato l'8 dicembre 2026 (vedi "Decisioni dell'8/12").
+
+## Decisioni dell'8/12/2026 (prevalgono su quanto scritto sotto)
+
+- **Dove si trova:** per ora NASCOSTA in Impostazioni, come ultima voce (sotto "Analisi di fine
+  partita"). Andrà nel menu iniziale solo quando Roberto l'avrà provata con altri arbitri.
+- **Mossa impossibile scritta dall'arbitro:** solo "Mossa impossibile, riprova", nessuna domanda.
+  Le mosse illegali dei giocatori si segnano solo con i loro pulsanti.
+- **Regole di patta FIDE:** 50 mosse e tripla ripetizione NON chiudono la partita: l'app avvisa
+  "il bianco/nero può reclamare la patta" e l'arbitro conferma con un pulsante. 75 mosse e
+  quintupla ripetizione chiudono la partita da sole. Stallo e materiale insufficiente: da sole.
+- **Auricolari:** avviso nella preparazione ("Usa gli auricolari: in vivavoce i giocatori sentono
+  anche lo screen reader. Se esci dall'app, gli avvisi del tempo arrivano quando torni"). Al ritorno
+  nell'app si leggono subito i due tempi.
+- **Scegli la mossa:** prima lista con i pezzi in ordine fisso PEDONE, ALFIERE, CAVALLO, TORRE,
+  DONNA, RE (solo quelli che possono muovere, con il numero di mosse). Seconda lista: le caselle
+  dalla più probabile (in apertura le aperture classiche, poi Stockfish veloce, poi prese e scacchi,
+  poi il resto). In cima alla prima lista "Mosse probabili" con 3-4 mosse di qualsiasi pezzo. Se
+  Stockfish non ha finito, ordine semplice: non si aspetta mai. Pulsante "Ripeti l'ultima mossa".
+  La scacchiera al tocco (navigazione verticale) resta sempre disponibile.
+- **Lettura delle mosse** (scelta nella preparazione): ESTESA ("Bianco: cavallo da Genova 1 a
+  Firenze 3", "Nero: pedone prende in Empoli 5") o COMPATTA ("Cavallo Firenze 3", "Prende Empoli
+  5", "Empoli 5"). Colonne con le CITTÀ anche nella compatta (consigliato e predefinito); scelta
+  "solo lettere" per chi la vuole.
+- **Avvisi sul tempo:** per ciascun giocatore separatamente, una volta sola per soglia, con
+  percentuale e tempo vero ("Al nero resta il 20 per cento: 1 minuto e 12 secondi"). Soglie 50,
+  20, 5 per cento e un minuto (NIENTE 10 per cento). Percentuale sul tempo iniziale; se
+  l'incremento riporta sopra la soglia, l'avviso non si ripete.
+- **Struttura del codice:** registro di tutte le azioni (mosse, illegali, pause, correzioni del
+  tempo, offerte di patta); lo stato si ricalcola dal registro. Annulla = togli l'ultima voce;
+  Correzione = modifica una voce e rigioca; salvataggio e report escono dal registro.
+- **Condivisione del report:** stesso sistema dell'esportazione delle partite (src/ui/share-game.js,
+  .pgn o .txt con la condivisione del telefono).
 
 ## A cosa serve
 
