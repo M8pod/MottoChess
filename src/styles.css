@@ -613,3 +613,31 @@ fieldset > button {
   margin: 0.2rem 0 0;
   font-size: 0.9rem;
 }
+.arbiter-report {
+  white-space: pre-wrap;
+  font-family: inherit;
+  max-height: 60vh;
+  overflow: auto;
+}
+.time-adjust fieldset {
+  margin-bottom: 0.6rem;
+}
+.time-adjust label {
+  display: block;
+  margin: 0.3rem 0;
+}
+.arbiter-correction-current {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.post-game-share a.button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 2px solid var(--brand-gold);
+  background: var(--brand-bordeaux);
+  color: var(--text-cream);
+  text-decoration: none;
+}

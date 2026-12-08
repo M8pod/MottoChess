@@ -12,7 +12,7 @@
 // Gustave, Hector) e le lettere francesi: R roi, D dame, T tour, F fou,
 // C cavalier. Le tabelle di riconoscimento accettano entrambi i sistemi in
 // qualunque lingua: chi scrive "Empoli 4" o "Echo 4" viene capito comunque.
-import { getLanguage } from '../i18n/i18n.js';
+import { getLanguage, t } from '../i18n/i18n.js';
 import { Chess } from '../vendor/chess.js';
 
 const LANG = {
@@ -633,4 +633,38 @@ export function describePieceLocations(pieceType, color, squares) {
   const plural = squares.length > 1;
   const name = plural ? forms.many : forms.one;
   return `${capitalize(name)} ${colorAdjectiveIt(color, forms.fem, plural)}: ${squares.map(squareToCity).join(', ')}.`;
+}
+
+// Modalità arbitro (8/12/2026): materiale e pezzi in presa detti in modo
+// neutro, per tutti e due i colori ("il bianco ha mangiato..."), perché
+// l'arbitro non gioca con nessuno dei due.
+export function describeMaterialForArbiter(fen) {
+  const chess = new Chess(fen);
+  const white = missingPieces(chess, 'w');
+  const black = missingPieces(chess, 'b');
+  const w = IW();
+  const list = (missing) => {
+    const items = ['q', 'r', 'b', 'n', 'p'].filter((type) => missing[type] > 0).map((type) => countedPiece(type, missing[type]));
+    return items.length ? joinWithAnd(items) : w.nothing;
+  };
+  const diff = white.material - black.material;
+  const balance = diff > 0
+    ? t('Il bianco è avanti di {n} punti.', { n: diff })
+    : diff < 0 ? t('Il nero è avanti di {n} punti.', { n: -diff }) : t('Materiale in parità.');
+  return `${t('Il bianco ha mangiato: {list}.', { list: list(black.missing) })} ${t('Il nero ha mangiato: {list}.', { list: list(white.missing) })} ${balance}`;
+}
+
+export function describeHangingForArbiter(fen) {
+  const chess = new Chess(fen);
+  const w = IW();
+  const c = colon();
+  const parts = [];
+  ['w', 'b'].forEach((color) => {
+    findHangingPieces(fen, color).forEach((h) => {
+      parts.push(`${capitalize(pieceName(h.type))} ${colorName(color)} ${w.on} ${squareToCity(h.square)}. ${w.attackers}${c} ${pieceList(chess, h.attackers)}. ${w.defenders}${c} ${pieceList(chess, h.defenders)}.`);
+    });
+  });
+  const check = chess.isCheck() ? `${t('Il {color} è sotto scacco.', { color: colorName(chess.turn()) })} ` : '';
+  if (!parts.length) return `${check}${t('Nessun pezzo in presa.')}`;
+  return `${check}${t('Pezzi in presa:')} ${parts.join(' ')}`;
 }

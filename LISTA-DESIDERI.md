@@ -59,8 +59,14 @@ e si aggiorna la pagina del sito (mottopodcast.org/motto-chess).
   l'ultima azione, mosse illegali (FIDE o regola dell'arbitro), offerte di patta, patte FIDE
   (50 mosse e tripla solo su reclamo, 75 e quintupla automatiche), bandierina, salvataggio e
   ripresa in pausa, schermo acceso, tempi letti al ritorno nell'app. A fine partita PGN con
-  %clk nelle Partite salvate e Condividi .pgn/.txt. Mancano: correzione del tempo (pulsante),
-  correzione delle mosse, report leggibile e invio per email, traduzioni, capitolo del manuale.
+  %clk nelle Partite salvate e Condividi .pgn/.txt.
+- **Modalità arbitro, passi 3-6** (8/12/2026, sempre nascosta): Correggi il tempo; Correzione
+  delle mosse (orologi in pausa, Mossa precedente/successiva, Correggi questa mossa con liste,
+  scacchiera o testo; le mosse dopo si rigiocano, se una non è più possibile si cancella da lì
+  solo con conferma; si annulla con Annulla l'ultima azione); report leggibile (Leggi il report,
+  Invia il report per email con Mail già compilata, Condividi il report); comandi x e a detti in
+  modo neutro per i due colori; suoni se la modalità silenziosa è spenta; traduzioni inglese,
+  spagnolo, francese. Il capitolo del manuale si scrive SOLO quando Roberto la rende pubblica.
 
 ## Richieste nuove (presentazione del 21/11/2026)
 

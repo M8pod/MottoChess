@@ -4,6 +4,7 @@
 // correzioni del tempo. Il report completo (riepilogo leggibile + invio) è il
 // passo 5 del progetto.
 import { t } from '../i18n/i18n.js';
+import { colorName } from '../themes/i18n-voice.js';
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -38,10 +39,10 @@ export function reasonText(reason) {
 }
 
 function colorWord(c) {
-  return c === 'w' ? t('bianco') : t('nero');
+  return colorName(c);
 }
 
-function eventComment(ev) {
+export function eventComment(ev) {
   switch (ev.type) {
     case 'illegal': {
       let txt = t('Mossa illegale del {color} (tentativo {n})', { color: colorWord(ev.color), n: ev.count });
@@ -57,12 +58,15 @@ function eventComment(ev) {
       return t('Orologi ripartiti');
     case 'adjust':
       return t('Tempo del {color} corretto di {sec} secondi', { color: colorWord(ev.color), sec: Math.round(ev.deltaMs / 1000) });
+    case 'correction':
+      return t('Correzione dell\'arbitro: {old} diventa {new}', { old: ev.oldSan, new: ev.newSan })
+        + (ev.removed ? `, ${t('cancellate {n} mosse', { n: ev.removed })}` : '');
     default:
       return '';
   }
 }
 
-function pgnDate(ms) {
+export function pgnDate(ms) {
   const d = new Date(ms);
   return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
 }
@@ -91,7 +95,9 @@ export function arbiterPgn(game) {
   s.events.forEach((ev) => {
     const txt = eventComment(ev);
     if (!txt) return;
-    commentsAt.set(ev.ply, [...(commentsAt.get(ev.ply) || []), txt]);
+    // La correzione si scrive subito dopo la mossa corretta.
+    const at = ev.type === 'correction' ? Math.min(ev.target + 1, sans.length) : Math.min(ev.ply, sans.length);
+    commentsAt.set(at, [...(commentsAt.get(at) || []), txt]);
   });
 
   const tokens = [];

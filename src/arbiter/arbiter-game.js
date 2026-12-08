@@ -137,6 +137,7 @@ export class ArbiterGame {
     this.undoStack.push({
       label,
       plies: this.chess.history().length,
+      sans: this.chess.history(),
       state: JSON.parse(JSON.stringify(this.state)),
       positions: [...this.positions],
     });
@@ -321,7 +322,14 @@ export class ArbiterGame {
   undo() {
     const snap = this.undoStack.pop();
     if (!snap) return null;
-    while (this.chess.history().length > snap.plies) this.chess.undo();
+    if (snap.sans) {
+      // Si ricostruisce la partita dalle mosse salvate: dopo una correzione
+      // le mosse non sono più quelle di prima, non basta togliere le ultime.
+      this.chess = new Chess();
+      snap.sans.forEach((san) => this.chess.move(san));
+    } else {
+      while (this.chess.history().length > snap.plies) this.chess.undo();
+    }
     this.state = snap.state;
     this.state.since = this.now();
     this.positions = snap.positions;
@@ -330,6 +338,58 @@ export class ArbiterGame {
 
   canUndo() {
     return this.undoStack.length > 0;
+  }
+
+  // --- Correzione delle mosse (passo 4) ---
+
+  // Prova a sostituire la mossa numero `ply` (0 = prima mossa del bianco) con
+  // `moveInput` e a rigiocare le successive. Non cambia niente: ritorna
+  // { ok: false } se la mossa nuova non è possibile, altrimenti
+  // { ok: true, oldSan, newSan, sans, brokenAt, brokenSan }: `sans` è la
+  // partita corretta fino a dove si può arrivare; `brokenAt` è la prima mossa
+  // che non è più possibile (null se si rigiocano tutte).
+  previewCorrection(ply, moveInput) {
+    const old = this.chess.history();
+    if (ply < 0 || ply >= old.length) return { ok: false };
+    const c = new Chess();
+    for (let i = 0; i < ply; i++) c.move(old[i]);
+    let m;
+    try { m = c.move(moveInput); } catch { m = null; }
+    if (!m) return { ok: false };
+    let brokenAt = null;
+    for (let i = ply + 1; i < old.length; i++) {
+      let ok;
+      try { ok = c.move(old[i]); } catch { ok = null; }
+      if (!ok) { brokenAt = i; break; }
+      // Dopo un matto o uno stallo nuovi non si può più muovere.
+      if (c.isGameOver() && i < old.length - 1) { brokenAt = i + 1; break; }
+    }
+    return {
+      ok: true, oldSan: old[ply], newSan: m.san, sans: c.history(), brokenAt, brokenSan: brokenAt != null ? old[brokenAt] : null,
+    };
+  }
+
+  // Applica la correzione (dopo la conferma dell'arbitro se brokenAt non è
+  // null: le mosse da lì in avanti si cancellano). Gli orologi restano come
+  // sono e in pausa; si annulla con "Annulla l'ultima azione".
+  applyCorrection(ply, moveInput) {
+    if (!this.state.started || this.ended) return { ok: false };
+    const p = this.previewCorrection(ply, moveInput);
+    if (!p.ok) return p;
+    this._pushUndo({ type: 'correction', ply, oldSan: p.oldSan, newSan: p.newSan });
+    const s = this.state;
+    const removed = this.chess.history().length - p.sans.length;
+    this.chess = new Chess();
+    this.positions = [positionKey(this.chess.fen())];
+    p.sans.forEach((san) => { this.chess.move(san); this.positions.push(positionKey(this.chess.fen())); });
+    s.clockAfter = s.clockAfter.slice(0, p.sans.length);
+    s.paused = true;
+    s.running = this.turn;
+    s.since = this.now();
+    this._event('correction', { target: ply, oldSan: p.oldSan, newSan: p.newSan, removed });
+    const lastMover = p.sans.length % 2 === 1 ? 'w' : 'b';
+    const ended = p.sans.length ? this._checkAutomaticEnd(lastMover) : false;
+    return { ...p, ok: true, removed, ended };
   }
 
   // --- Salvataggio ---
