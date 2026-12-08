@@ -42,8 +42,12 @@ Struttura dei blocchi, da mantenere:
 Nel gioco c'è il collegamento a questa pagina (src/ui/manual-link.js): pulsante "Manuale di gioco"
 in home, in fondo all'aiuto dei comandi e in Impostazioni > Informazioni.
 
-Le foto delle schermate sono i media 7574–7581: se una schermata cambia, rifare la foto
-(formato iPhone) e sostituirla. Ogni immagine deve avere un testo alternativo che la descriva
+Le foto delle schermate (rifatte l'8/12/2026) sono i media 7771–7779: 7771 schermata iniziale,
+7772 opzioni partita, 7773 partita classica, 7774 elenco comandi, 7775 set Judo, 7776 Cani vs
+Gatti, 7777 impostazioni colori, 7778 partite salvate, 7779 Orsi vs Pinguini. Le vecchie
+(7574–7581 e 7635) sono ancora nella libreria media, non più usate. Se una schermata cambia, rifare
+la foto (390x844 punti, scala 2: larga 780 pixel, Chrome in modalità telefono con un profilo
+pulito, MAI con la modalità arbitro visibile) e sostituirla. Ogni immagine deve avere un testo alternativo che la descriva
 per chi non vede.
 
 ## Dove guardare nel codice
