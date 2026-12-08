@@ -261,7 +261,13 @@ button {
 
 .function-box {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+/* Su telefono i pulsanti vanno a capo e riempiono la riga: con "Annulla
+   mossa" e "Chiedi patta" non stavano più in una riga sola (8/12/2026). */
+.function-box button {
+  flex: 1 1 auto;
 }
 .function-box button {
   padding: 0.6rem 1rem;
